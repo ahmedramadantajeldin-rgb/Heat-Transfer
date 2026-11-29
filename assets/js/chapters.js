@@ -72,5 +72,22 @@ window.CHAPTERS = [
       'Reynolds and Prandtl numbers'
     ],
     sections: 18
+  },
+  {
+    number: 7,
+    status: 'available',
+    href: 'Chapter 7/chapter7.html',
+    title: 'External Forced Convection',
+    description:
+      'Friction and pressure drag, flow separation, flat-plate boundary layers, flow across cylinders and spheres, and flow across tube banks.',
+    topics: [
+      'Friction and pressure drag',
+      'Flow separation',
+      'Flat-plate correlations',
+      'Cylinders and spheres',
+      'Churchill\u2013Bernstein equation',
+      'Tube banks'
+    ],
+    sections: 21
   }
 ];
