@@ -37,7 +37,7 @@ window.CHAPTERS = [
       'Thermal diffusivity',
       'Prevention through Design (PtD)'
     ],
-    sections: 17
+    sections: 21
   },
   {
     number: 3,
@@ -54,7 +54,7 @@ window.CHAPTERS = [
       'Fin efficiency',
       'Heat sinks'
     ],
-    sections: 14
+    sections: 21
   },
   {
     number: 6,
@@ -71,7 +71,7 @@ window.CHAPTERS = [
       'Blasius solution',
       'Reynolds and Prandtl numbers'
     ],
-    sections: 18
+    sections: 21
   },
   {
     number: 7,

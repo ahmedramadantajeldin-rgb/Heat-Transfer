@@ -47,206 +47,169 @@ function toggleSolution(btn){
   });
 })();
 
-// ===== TASK COMPLETION SYSTEM =====
+// ===== INTERACTIVE STUDY TASKS, PROGRESS TRACKING & DHIKR NOTIFICATIONS =====
 (function(){
-  var STORAGE_KEY = 'ch1_tasks';
-  var TOTAL_TASKS = 17;
-  var messages = [
-    'استمر! 🔥', 'عاش! كمل كده 👏', 'أحسنت! 💪',
-    'مهمة خلصت، واحدة كمان! 🚀', 'جامد جدًا! ⭐', 'Keep going! 🔥',
-    'ممتاز! 🌟', 'يلا نكمل! 💥', 'برافو عليك! 🎯'
+  var STORAGE_KEY = 'ch1StudyTasks';
+  var DHIKR_LIST = [
+    'سبحان الله.',
+    'الحمد لله.',
+    'الله أكبر.',
+    'لا إله إلا الله.',
+    'سبحان الله والحمد لله ولا إله إلا الله والله أكبر.',
+    'صلّي على محمد.'
   ];
+  var SPECIAL_DHIKR = 'صلّي على محمد.';
 
-  // Load saved state
-  function loadState(){
-    try{
-      var s = localStorage.getItem(STORAGE_KEY);
-      return s ? JSON.parse(s) : {};
-    } catch(e){ return {}; }
-  }
-  function saveState(state){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
-  }
+  var checkboxes = Array.prototype.slice.call(document.querySelectorAll('.task-cb[data-task-id]'));
+  if(!checkboxes.length) return;
 
-  // Update progress bar
-  function updateProgress(state){
-    var count = Object.keys(state).filter(function(k){ return state[k]; }).length;
-    var fill = document.getElementById('progressFill');
-    var text = document.getElementById('progressText');
-    if(fill) fill.style.width = (count / TOTAL_TASKS * 100) + '%';
-    if(text) text.textContent = count + ' / ' + TOTAL_TASKS + ' Tasks';
-    return count;
-  }
+  var taskIds = [];
+  var taskControls = {};
+  checkboxes.forEach(function(cb){
+    var id = cb.getAttribute('data-task-id');
+    if(!taskControls[id]){
+      taskIds.push(id);
+      taskControls[id] = [];
+    }
+    taskControls[id].push(cb);
+  });
 
-  // Mini confetti burst
-  function miniConfetti(x, y){
-    var canvas = document.getElementById('confettiCanvas');
-    if(!canvas){
-      canvas = document.createElement('canvas');
-      canvas.id = 'confettiCanvas';
-      document.body.appendChild(canvas);
-    }
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    var ctx = canvas.getContext('2d');
-    var colors = ['#1ABC9C','#2E86C1','#F0B429','#E74C3C','#9B59B6','#FF6B6B','#48C9B0'];
-    var particles = [];
-    for(var i = 0; i < 35; i++){
-      particles.push({
-        x: x, y: y,
-        vx: (Math.random() - 0.5) * 12,
-        vy: (Math.random() - 0.7) * 12,
-        w: Math.random() * 8 + 4,
-        h: Math.random() * 6 + 3,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 15,
-        gravity: 0.3,
-        life: 1
-      });
-    }
-    var frame;
-    function animate(){
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var alive = false;
-      particles.forEach(function(p){
-        if(p.life <= 0) return;
-        alive = true;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.rotation += p.rotSpeed;
-        p.life -= 0.018;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation * Math.PI / 180);
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-        ctx.restore();
-      });
-      if(alive) frame = requestAnimationFrame(animate);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    animate();
-  }
-
-  // Big confetti for chapter completion
-  function bigConfetti(){
-    var canvas = document.getElementById('confettiCanvas');
-    if(!canvas){
-      canvas = document.createElement('canvas');
-      canvas.id = 'confettiCanvas';
-      document.body.appendChild(canvas);
-    }
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    var ctx = canvas.getContext('2d');
-    var colors = ['#1ABC9C','#2E86C1','#F0B429','#E74C3C','#9B59B6','#FF6B6B','#48C9B0','#FFD700','#FF69B4'];
-    var particles = [];
-    for(var i = 0; i < 120; i++){
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 200,
-        vx: (Math.random() - 0.5) * 6,
-        vy: Math.random() * 3 + 2,
-        w: Math.random() * 10 + 5,
-        h: Math.random() * 8 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 10,
-        gravity: 0.08,
-        life: 1
-      });
-    }
-    function animate(){
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var alive = false;
-      particles.forEach(function(p){
-        if(p.life <= 0) return;
-        alive = true;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.rotation += p.rotSpeed;
-        p.life -= 0.006;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation * Math.PI / 180);
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-        ctx.restore();
-      });
-      if(alive) requestAnimationFrame(animate);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    animate();
-  }
-
-  // Show motivational message
-  function showMessage(btn){
-    var old = btn.parentNode.querySelector('.task-msg');
-    if(old) old.remove();
-    var msg = document.createElement('span');
-    msg.className = 'task-msg';
-    msg.textContent = messages[Math.floor(Math.random() * messages.length)];
-    btn.parentNode.appendChild(msg);
-    setTimeout(function(){
-      msg.style.animation = 'msgFade .4s ease forwards';
-      setTimeout(function(){ msg.remove(); }, 400);
-    }, 2000);
-  }
-
-  // Init
-  var state = loadState();
-  var buttons = document.querySelectorAll('.task-check');
-  buttons.forEach(function(btn){
-    var taskId = btn.getAttribute('data-task');
-    var section = document.getElementById(taskId);
-    // Restore saved state
-    if(state[taskId]){
-      btn.classList.add('completed');
-      if(section) section.classList.add('task-done');
-    }
-    btn.addEventListener('click', function(){
-      var isCompleted = btn.classList.contains('completed');
-      if(isCompleted){
-        // Uncomplete
-        btn.classList.remove('completed');
-        if(section) section.classList.remove('task-done');
-        state[taskId] = false;
-      } else {
-        // Complete
-        btn.classList.add('completed');
-        if(section) section.classList.add('task-done');
-        state[taskId] = true;
-        // Confetti
-        var rect = btn.getBoundingClientRect();
-        miniConfetti(rect.left + rect.width/2, rect.top + rect.height/2);
-        // Message
-        showMessage(btn);
+  var state = {};
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed && typeof parsed === 'object'){
+        taskIds.forEach(function(id){ state[id] = !!parsed[id]; });
       }
-      saveState(state);
-      var count = updateProgress(state);
-      // Chapter complete?
-      if(count >= TOTAL_TASKS){
-        var banner = document.getElementById('chapterBanner');
-        if(banner) banner.style.display = 'block';
-        setTimeout(bigConfetti, 300);
-      } else {
-        var banner = document.getElementById('chapterBanner');
-        if(banner) banner.style.display = 'none';
+    }
+  }catch(e){}
+
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var elCompleted = document.getElementById('progCompleted');
+  var elTotal = document.getElementById('progTotal');
+  var elRemaining = document.getElementById('progRemaining');
+  var elPercent = document.getElementById('progPercent');
+  var elFill = document.getElementById('progBarFill');
+  var elTrack = document.getElementById('progTrack');
+
+  function getStats(){
+    var total = taskIds.length;
+    var completed = 0;
+    for(var i=0; i<total; i++){
+      if(state[taskIds[i]]) completed++;
+    }
+    var remaining = total - completed;
+    var pct = total > 0 ? ((completed / total) * 100) : 0;
+    return { total: total, completed: completed, remaining: remaining, pct: pct };
+  }
+
+  function syncTaskDOM(id){
+    var done = !!state[id];
+    var list = taskControls[id] || [];
+    for(var i=0; i<list.length; i++){
+      var cb = list[i];
+      cb.checked = done;
+      var endLabel = cb.closest ? cb.closest('.task-end-label') : null;
+      if(endLabel){
+        if(done){ endLabel.classList.add('is-completed'); } else { endLabel.classList.remove('is-completed'); }
+        var txt = endLabel.querySelector('.task-end-text');
+        if(txt){ txt.textContent = done ? 'Completed' : 'Mark as Completed'; }
+      }
+    }
+    var sec = document.querySelector('section[data-task="' + id + '"]');
+    if(sec){
+      if(done){ sec.classList.add('is-done'); } else { sec.classList.remove('is-done'); }
+    }
+  }
+
+  function renderProgress(){
+    var s = getStats();
+    var pctStr = s.pct.toFixed(1) + '%';
+    if(elCompleted) elCompleted.textContent = String(s.completed);
+    if(elTotal) elTotal.textContent = String(s.total);
+    if(elRemaining) elRemaining.textContent = String(s.remaining);
+    if(elPercent) elPercent.textContent = pctStr;
+    if(elFill) elFill.style.width = pctStr;
+    if(elTrack) elTrack.setAttribute('aria-valuenow', s.pct.toFixed(1));
+    return s;
+  }
+
+  // Play exact user-provided audio recording for "صلّي على محمد"
+  function playSalatRecording(){
+    var audio = document.getElementById('salatAudio');
+    if(!audio) return;
+    try{
+      audio.pause();
+      audio.currentTime = 0;
+      var p = audio.play();
+      if(p && typeof p.catch === 'function'){
+        p.catch(function(){});
+      }
+    }catch(e){}
+  }
+
+  var elToast = document.getElementById('dhikrToast');
+  var elDhikrText = document.getElementById('dhikrText');
+  var elDhikrRem = document.getElementById('dhikrRem');
+  var elAudioBtn = document.getElementById('dhikrAudioBtn');
+  var lastDhikrIdx = -1;
+  var toastTimer = null;
+
+  if(elAudioBtn){
+    elAudioBtn.addEventListener('click', playSalatRecording);
+  }
+
+  function showDhikrNotification(stats){
+    var idx;
+    do{
+      idx = Math.floor(Math.random() * DHIKR_LIST.length);
+    }while(DHIKR_LIST.length > 1 && idx === lastDhikrIdx);
+    lastDhikrIdx = idx;
+
+    var phrase = DHIKR_LIST[idx];
+    var isSalat = (phrase === SPECIAL_DHIKR);
+    var doneCount = stats && typeof stats.completed === 'number' ? stats.completed : 0;
+    var remCount = stats && typeof stats.remaining === 'number' ? stats.remaining : 0;
+    if(elDhikrText) elDhikrText.textContent = phrase;
+    if(elDhikrRem) elDhikrRem.textContent = 'Completed: ' + doneCount + (doneCount === 1 ? ' Task' : ' Tasks') + ' · Remaining: ' + remCount;
+    if(elAudioBtn) elAudioBtn.hidden = !isSalat;
+    if(elToast){
+      elToast.classList.add('is-visible');
+      elToast.setAttribute('aria-hidden', 'false');
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        elToast.classList.remove('is-visible');
+        elToast.setAttribute('aria-hidden', 'true');
+        if(elAudioBtn) elAudioBtn.hidden = true;
+      }, 2000);
+    }
+
+    if(isSalat){
+      playSalatRecording();
+    }
+  }
+
+  taskIds.forEach(syncTaskDOM);
+  renderProgress();
+
+  checkboxes.forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var id = cb.getAttribute('data-task-id');
+      var wasDone = !!state[id];
+      var nowDone = !!cb.checked;
+      state[id] = nowDone;
+      syncTaskDOM(id);
+      saveState();
+      var stats = renderProgress();
+      if(!wasDone && nowDone){
+        showDhikrNotification(stats);
       }
     });
   });
-  updateProgress(state);
-  // Check if already all complete on load
-  var initialCount = Object.keys(state).filter(function(k){ return state[k]; }).length;
-  if(initialCount >= TOTAL_TASKS){
-    var banner = document.getElementById('chapterBanner');
-    if(banner) banner.style.display = 'block';
-  }
 })();
 
 // ===== SOLUTION SHOW / HIDE (self-test mode) =====

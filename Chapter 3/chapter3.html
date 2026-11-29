@@ -674,7 +674,10 @@ html[data-eye="on"] .example-card,
 html[data-eye="on"] .analogy-box,
 html[data-eye="on"] .dua-card,
 html[data-eye="on"] .table-wrapper table,
+html[data-eye="on"] .progress-strip,
+html[data-eye="on"] .task-end-label,
 html[data-eye="on"] .q-item{background:var(--eye-paper);}
+html[data-eye="on"] .task-end-label.is-completed{background:var(--mint-light);}
 html[data-eye="on"] .problem-statement{background:#E8ECEE;}
 html[data-eye="on"] .note-box{background:#F6F0DF;}
 html[data-eye="on"] .dua-content{background:linear-gradient(135deg,#F6F1E0,#F7F2E6);}
@@ -687,7 +690,7 @@ html[data-eye="on"] .formula-box .mjx-chtml{color:#F4F4F2 !important;}
 html[data-eye="on"] .eye-overlay{display:block;position:fixed;inset:0;z-index:9990;pointer-events:none;background:rgba(255,225,170,0.22);mix-blend-mode:multiply;}
 }
 }
-@media print{.eye-toggle,.eye-overlay,.home-link{display:none !important;}}
+@media print{.eye-toggle,.eye-overlay,.home-link,.progress-strip,.dhikr-toast,.salat-player{display:none !important;}}
 
 /* ===== BACK TO HOME ===== */
 .home-link{position:fixed;top:14px;right:14px;z-index:10000;direction:ltr;display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:999px;margin:0;font-family:'Cairo',sans-serif;font-weight:600;font-size:0.82rem;line-height:1.4;text-decoration:none;background:rgba(255,255,255,0.93);color:#0B2447;border:1px solid rgba(11,36,71,0.28);box-shadow:0 2px 10px rgba(11,36,71,0.18);backdrop-filter:blur(6px);transition:background .2s,border-color .2s,color .2s;}
@@ -714,110 +717,114 @@ html[data-eye="on"] .eye-overlay{display:block;position:fixed;inset:0;z-index:99
 .sol-wrap.is-open .sol-inner{transform:none;}
 .sol-wrap.is-settled .sol-inner{overflow:visible;}
 
-/* ===== TASK COMPLETION SYSTEM ===== */
-.task-check{
-  flex:0 0 auto;margin-right:auto;margin-left:0;
-  display:inline-flex;align-items:center;gap:8px;
-  background:none;border:2px solid var(--mist);
-  border-radius:999px;padding:6px 16px 6px 10px;
-  cursor:pointer;font-family:'Cairo',sans-serif;
-  font-size:0.82rem;font-weight:600;
-  color:var(--slate);transition:all .25s ease;
+/* ===== INTERACTIVE STUDY TASKS SYSTEM ===== */
+.section-titles{flex:1;min-width:0;}
+.section-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.section-heading-row h2{flex:1;}
+.task-head-label{
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:4px;margin-top:2px;border-radius:6px;
+  transition:background .15s;flex:0 0 auto;user-select:none;
 }
-.task-check:hover{border-color:var(--sky);color:var(--sky);transform:scale(1.05);}
-.task-check:active{transform:scale(0.96);}
-.task-check .check-svg{transition:all .3s ease;}
-.task-check .check-path{opacity:0;transition:opacity .3s ease;}
-.task-check.completed{border-color:var(--mint);color:var(--mint);background:var(--mint-light);}
-.task-check.completed .check-path{opacity:1;}
-.task-check.completed .check-svg{color:var(--mint);}
-.task-label{white-space:nowrap;}
-.task-num{font-family:'JetBrains Mono',monospace;font-weight:500;}
-
-/* Motivational message */
-.task-msg{
-  position:absolute;top:100%;right:0;
-  background:var(--navy);color:#fff;
+.task-head-label:hover{background:var(--pearl);}
+.task-cb{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none;}
+.task-box{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--royal);background:var(--white);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .18s,border-color .18s,transform .12s;
+  position:relative;flex:0 0 22px;
+}
+.task-cb:focus-visible + .task-box{outline:2px solid var(--amber);outline-offset:2px;}
+.task-cb:checked + .task-box{background:var(--mint);border-color:var(--mint);}
+.task-cb:checked + .task-box::after{
+  content:"";width:6px;height:11px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+.task-end-bar{
+  margin-top:24px;padding-top:14px;border-top:1.5px dashed var(--mist);
+  display:flex;justify-content:flex-end;direction:ltr;
+}
+.task-end-label{
+  display:inline-flex;align-items:center;gap:10px;
   padding:8px 16px;border-radius:var(--radius-sm);
-  font-family:'Cairo',sans-serif;font-size:0.85rem;
-  font-weight:600;white-space:nowrap;
-  opacity:0;transform:translateY(-8px);
-  animation:msgPop .4s ease forwards;
-  pointer-events:none;z-index:100;
+  background:var(--white);border:1.5px solid var(--mist);
+  box-shadow:0 2px 8px rgba(11,36,71,0.06);
+  cursor:pointer;user-select:none;transition:background .18s,border-color .18s;
+  font-family:'Cairo',sans-serif;font-weight:600;font-size:0.88rem;color:var(--navy);
+}
+.task-end-label:hover{background:var(--pearl);border-color:var(--sky);}
+.task-end-label.is-completed{background:var(--mint-light);border-color:var(--mint);color:#0E7861;}
+.section.is-done .section-titles h2{color:#155A50;}
+
+/* Inline Study Progress Strip */
+.progress-strip{
+  margin:-14px 0 26px;
+  background:var(--white);border:1px solid rgba(11,36,71,0.12);
+  border-radius:var(--radius-sm);padding:10px 18px 11px;direction:ltr;
   box-shadow:var(--shadow);
 }
-@keyframes msgPop{
-  0%{opacity:0;transform:translateY(-8px);}
-  100%{opacity:1;transform:translateY(4px);}
+.progress-stats{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:6px 14px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;
+  color:var(--navy);margin-bottom:7px;
 }
-@keyframes msgFade{
-  0%{opacity:1;transform:translateY(4px);}
-  100%{opacity:0;transform:translateY(-8px);}
-}
-
-/* Section completed state */
-.section.task-done{position:relative;}
-.section.task-done::after{
-  content:'';position:absolute;top:0;right:-24px;bottom:0;width:4px;
-  background:linear-gradient(180deg,var(--mint),var(--mint-light));
-  border-radius:4px;
-}
-
-/* Progress bar */
-.task-progress-wrapper{
-  max-width:960px;margin:20px auto 0;padding:0 24px;
-  display:flex;align-items:center;gap:14px;
-}
-.task-progress-bar{
-  flex:1;height:8px;background:var(--mist);
-  border-radius:999px;overflow:hidden;
-}
-.task-progress-fill{
+.progress-stats strong{color:var(--royal);font-weight:600;}
+.progress-track{width:100%;height:7px;border-radius:999px;background:var(--mist);overflow:hidden;}
+.progress-fill{
   height:100%;width:0%;border-radius:999px;
-  background:linear-gradient(90deg,var(--sky),var(--mint));
-  transition:width .5s ease;
-}
-.task-progress-text{
-  flex:0 0 auto;font-family:'JetBrains Mono',monospace;
-  font-size:0.82rem;color:var(--slate);font-weight:500;
-  white-space:nowrap;
+  background:linear-gradient(90deg,var(--royal),var(--mint));
+  transition:width .3s ease;
 }
 
-/* Chapter complete banner */
-.chapter-complete-banner{
-  max-width:960px;margin:24px auto;
-  padding:0 24px;
+/* Temporary Islamic Dhikr Toast (1s) */
+.dhikr-toast{
+  position:fixed;top:58px;left:50%;transform:translateX(-50%) translateY(-10px);
+  z-index:10002;width:min(440px,calc(100vw - 24px));
+  background:linear-gradient(135deg,var(--navy),var(--royal));
+  color:#fff;border:1.5px solid var(--gold);border-radius:var(--radius);
+  padding:11px 18px;text-align:center;pointer-events:none;
+  box-shadow:0 8px 28px rgba(11,36,71,0.28);
+  opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;
 }
-.banner-content{
-  background:linear-gradient(135deg,var(--mint),#27ae94);
-  border-radius:var(--radius);padding:32px;
-  text-align:center;color:#fff;
-  box-shadow:var(--shadow-lg);
-  animation:bannerIn .6s ease;
+.dhikr-toast.is-visible{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+.dhikr-text{
+  font-family:'Amiri','Cairo',serif;font-size:1.18rem;font-weight:700;
+  color:#FFFDF2;line-height:1.55;direction:rtl;
 }
-.banner-emoji{font-size:3rem;display:block;margin-bottom:12px;}
-.banner-content h2{
-  font-family:'Playfair Display',serif;font-size:1.8rem;
-  font-weight:700;margin-bottom:8px;
+.dhikr-rem{
+  font-family:'JetBrains Mono',monospace;font-size:0.76rem;
+  color:var(--amber);margin-top:3px;direction:ltr;
 }
-.banner-content p{
-  font-family:'Cairo',sans-serif;font-size:1.1rem;
-  opacity:0.9;
+.dhikr-audio-btn{
+  margin-top:7px;padding:4px 13px;border-radius:999px;
+  border:1px solid rgba(240,180,41,0.72);background:rgba(255,255,255,0.13);
+  color:#FFFDF2;font-family:'Cairo',sans-serif;font-size:0.78rem;font-weight:700;
+  cursor:pointer;pointer-events:auto;transition:background .15s ease,transform .12s ease;
 }
-@keyframes bannerIn{
-  0%{opacity:0;transform:scale(0.9);}
-  100%{opacity:1;transform:scale(1);}
+.dhikr-audio-btn:hover{background:rgba(240,180,41,0.3);}
+.dhikr-audio-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.dhikr-audio-btn[hidden]{display:none !important;}
+.salat-player{
+  margin:18px auto 0;padding:12px 16px;max-width:360px;
+  border-radius:12px;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(240,180,41,0.48);direction:ltr;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
 }
-
-/* Confetti canvas */
-#confettiCanvas{
-  position:fixed;top:0;left:0;width:100%;height:100%;
-  pointer-events:none;z-index:99999;
+.salat-player-label{
+  font-family:'Amiri','Cairo',serif;font-size:1.05rem;font-weight:700;
+  color:#FFFDF2;direction:rtl;line-height:1.4;text-shadow:none;
 }
-
-/* Section header needs relative for message positioning */
-.section-header{position:relative;}
-
+.salat-player audio{
+  width:min(310px,100%);max-width:100%;height:40px;display:block;outline:none;
+}
+.toc-item.toc-full{grid-column:1 / -1;}
+@media(max-width:600px){
+  .section-titles{width:100%;}
+  .progress-strip{margin:-8px 0 20px;padding:9px 14px 10px;}
+  .progress-stats{font-size:0.72rem;gap:4px 10px;}
+}
 @media(prefers-reduced-motion:reduce){.sol-wrap,.sol-wrap.is-open,.sol-inner{transition:none;}}
 @media print{.sol-toggle-row{display:none !important;}.sol-wrap{display:block !important;opacity:1 !important;visibility:visible !important;}.sol-inner{overflow:visible !important;transform:none !important;}}
 
@@ -1038,6 +1045,11 @@ try{if(localStorage.getItem('eyeProtection')==='on'){document.documentElement.se
 <span class="eye-st">OFF</span>
 </button>
 <div class="eye-overlay" aria-hidden="true"></div>
+<div class="dhikr-toast" id="dhikrToast" role="status" aria-live="polite" aria-hidden="true">
+  <div class="dhikr-text" id="dhikrText"></div>
+  <div class="dhikr-rem" id="dhikrRem"></div>
+  <button type="button" class="dhikr-audio-btn" id="dhikrAudioBtn" hidden aria-label="تشغيل الصوت: صلّي على محمد">🔊 استمع</button>
+</div>
 
 <!-- Header -->
 <header class="lecture-header">
@@ -1051,23 +1063,6 @@ try{if(localStorage.getItem('eyeProtection')==='on'){document.documentElement.se
 <span class="meta-pill">📐 13 Solved Examples</span>
 </div>
 </header>
-
-<!-- Task Progress -->
-<div class="task-progress-wrapper">
-  <div class="task-progress-bar">
-    <div class="task-progress-fill" id="progressFill"></div>
-  </div>
-  <div class="task-progress-text" id="progressText">0 / 13 Tasks</div>
-</div>
-
-<!-- Chapter Complete Banner (hidden by default) -->
-<div class="chapter-complete-banner" id="chapterBanner" style="display:none;">
-  <div class="banner-content">
-    <span class="banner-emoji">🏆</span>
-    <h2>Chapter 3 Completed!</h2>
-    <p>خلصت Chapter 3! عاش عليك! 🎉</p>
-  </div>
-</div>
 
 <!-- ===== DUA SECTION ===== -->
 <div class="dua-wrapper">
@@ -1102,29 +1097,46 @@ try{if(localStorage.getItem('eyeProtection')==='on'){document.documentElement.se
 <a class="toc-item" href="#sec6"><span class="toc-num">6</span>Multilayer Plane Walls</a>
 <a class="toc-item" href="#sec7"><span class="toc-num">7</span>Thermal Contact Resistance</a>
 <a class="toc-item" href="#sec8"><span class="toc-num">8</span>Generalized Resistance Networks</a>
-<a class="toc-item" href="#sec9"><span class="toc-num">9</span>Cylinders &amp; Spheres</a>
-<a class="toc-item" href="#sec10"><span class="toc-num">10</span>Critical Radius of Insulation</a>
-<a class="toc-item" href="#sec11"><span class="toc-num">11</span>Extended Surfaces — Fins</a>
-<a class="toc-item" href="#sec12"><span class="toc-num">12</span>Fin Effectiveness &amp; Design</a>
-<a class="toc-item" href="#sec13"><span class="toc-num">13</span>Walls, Roofs &amp; Insulation</a>
+<a class="toc-item" href="#sec9"><span class="toc-num">9</span>Heat Conduction in Cylinders</a>
+<a class="toc-item" href="#sec9b"><span class="toc-num">10</span>Spherical &amp; Multilayered Shells</a>
+<a class="toc-item" href="#sec9c"><span class="toc-num">11</span>Cylinders &amp; Spheres — Worked Examples</a>
+<a class="toc-item" href="#sec10"><span class="toc-num">12</span>Critical Radius of Insulation</a>
+<a class="toc-item" href="#sec11"><span class="toc-num">13</span>Extended Surfaces &amp; General Fin Equation</a>
+<a class="toc-item" href="#sec11b"><span class="toc-num">14</span>Fin Tip Boundary Conditions &amp; Corrected Length</a>
+<a class="toc-item" href="#sec11c"><span class="toc-num">15</span>Fin Efficiency &amp; Common Geometries</a>
+<a class="toc-item" href="#sec12"><span class="toc-num">16</span>Fin Effectiveness &amp; Overall Surface Performance</a>
+<a class="toc-item" href="#sec12b"><span class="toc-num">17</span>Heat Sinks &amp; Fin Worked Examples</a>
+<a class="toc-item" href="#sec13"><span class="toc-num">18</span>Heat Transfer through Walls &amp; Roofs</a>
+<a class="toc-item" href="#sec13b"><span class="toc-num">19</span>Wall R-Value Examples &amp; Resistance Summary</a>
+<a class="toc-item" href="#sec13c"><span class="toc-num">20</span>Conduction Shape Factor</a>
+<a class="toc-item toc-full" href="#sec-key-relations"><span class="toc-num">21</span>Key Relations Summary</a>
 </div>
+</div>
+<div class="progress-strip" id="progressDock" aria-label="Study progress tracker">
+  <div class="progress-stats">
+    <span>Completed: <strong id="progCompleted">0</strong> / <span id="progTotal">21</span></span>
+    <span>Remaining: <strong id="progRemaining">21</strong></span>
+    <span>Progress: <strong id="progPercent">0.0%</strong></span>
+  </div>
+  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progTrack">
+    <div class="progress-fill" id="progBarFill"></div>
+  </div>
 </div>
 </div>
 
 <main class="content-wrapper">
 
 <!-- ==================== SECTION 1 ==================== -->
-<section class="section" id="sec1">
+<section class="section" id="sec1" data-task="1d-steady-conduction">
 <div class="section-header">
 <div class="section-icon">🧱</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>One-Dimensional Steady Conduction</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="1d-steady-conduction"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Physical Model</span>
 </div>
-<button class="task-check" data-task="sec1" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">1</span></span>
-</button>
 </div>
 
 <p>في حالة <span class="term">Steady Heat Conduction</span> خلال <span class="term">Plane Wall</span> — مثل جدار منزل في الشتاء — الحرارة تنتقل باستمرار من الداخل إلى الخارج بسبب وجود <span class="term">Temperature Difference</span> بين السطحين.</p>
@@ -1168,21 +1180,24 @@ try{if(localStorage.getItem('eyeProtection')==='on'){document.documentElement.se
 \[ \dot{Q}_{cond,wall} = \text{constant} \]
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="1d-steady-conduction"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 2 ==================== -->
-<section class="section" id="sec2">
+<section class="section" id="sec2" data-task="fouriers-law-plane-wall">
 <div class="section-header">
 <div class="section-icon">📐</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Fourier's Law for a Plane Wall</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="fouriers-law-plane-wall"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Heat Conduction Equation</span>
 </div>
-<button class="task-check" data-task="sec2" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">2</span></span>
-</button>
 </div>
 
 <p>لـ<span class="term">Plane Wall</span> بسمك \(L\)، ومعامل توصيل حراري متوسط \(k\)، ومساحة \(A\)، ودرجات حرارة سطحية \(T_1\) و\(T_2\)، مع <span class="term">one-dimensional steady heat conduction</span>:</p>
@@ -1228,21 +1243,24 @@ try{if(localStorage.getItem('eyeProtection')==='on'){document.documentElement.se
 <p>إذا كان \(\dot{Q}_{cond,wall}\) معلومًا، يمكن تحديد \(T(x)\) عند أي موضع \(x\) باستبدال \(T_2 \to T\) و\(L \to x\) في المعادلة 3-3.</p>
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="fouriers-law-plane-wall"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 3 ==================== -->
-<section class="section" id="sec3">
+<section class="section" id="sec3" data-task="thermal-resistance-concept">
 <div class="section-header">
 <div class="section-icon">⚡</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Thermal Resistance Concept</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermal-resistance-concept"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Electrical Analogy</span>
 </div>
-<button class="task-check" data-task="sec3" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">3</span></span>
-</button>
 </div>
 
 <p>يمكن إعادة ترتيب المعادلة 3-3 لتأخذ شكل <span class="term">Thermal Resistance</span>:</p>
@@ -1345,21 +1363,24 @@ Using thermal resistance:
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermal-resistance-concept"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 4 ==================== -->
-<section class="section" id="sec4">
+<section class="section" id="sec4" data-task="convection-radiation-resistance">
 <div class="section-header">
 <div class="section-icon">🌡️</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Convection &amp; Radiation Resistance</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="convection-radiation-resistance"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Surface Thermal Resistances</span>
 </div>
-<button class="task-check" data-task="sec4" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">4</span></span>
-</button>
 </div>
 
 <h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:0 0 12px;">Convection Resistance</h3>
@@ -1414,21 +1435,24 @@ Using thermal resistance:
 \[ h_{combined} = h_{conv} + h_{rad} \qquad (W/m^2\cdot K) \tag{3-12} \]
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="convection-radiation-resistance"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 5 ==================== -->
-<section class="section" id="sec5">
+<section class="section" id="sec5" data-task="thermal-resistance-network">
 <div class="section-header">
 <div class="section-icon">🔗</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Thermal Resistance Network</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermal-resistance-network"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Plane Wall with Convection on Both Sides</span>
 </div>
-<button class="task-check" data-task="sec5" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">5</span></span>
-</button>
 </div>
 
 <p>لـ<span class="term">Plane Wall</span> بسمك \(L\) ومساحة \(A\) ومعامل توصيل \(k\)، بين موائع عند \(T_{\infty1}\) و\(T_{\infty2}\) مع معاملات حمل \(h_1\) و\(h_2\)، حيث \(T_{\infty2} < T_{\infty1}\):</p>
@@ -1562,21 +1586,24 @@ Inner surface temperature:
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermal-resistance-network"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 6 ==================== -->
-<section class="section" id="sec6">
+<section class="section" id="sec6" data-task="multilayer-plane-walls">
 <div class="section-header">
 <div class="section-icon">🏗️</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Multilayer Plane Walls</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="multilayer-plane-walls"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-1 — Composite Wall Systems</span>
 </div>
-<button class="task-check" data-task="sec6" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">6</span></span>
-</button>
 </div>
 
 <p>في التطبيقات العملية، قد يتكون الجدار من عدة طبقات من مواد مختلفة. كل طبقة تضيف <span class="term">conduction resistance</span> جديدة <strong>in series</strong>.</p>
@@ -1671,21 +1698,24 @@ Total Resistance:
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="multilayer-plane-walls"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 7 ==================== -->
-<section class="section" id="sec7">
+<section class="section" id="sec7" data-task="thermal-contact-resistance">
 <div class="section-header">
 <div class="section-icon">🔬</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Thermal Contact Resistance</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermal-contact-resistance"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-2 — Imperfect Contact Between Solids</span>
 </div>
-<button class="task-check" data-task="sec7" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">7</span></span>
-</button>
 </div>
 
 <p>في تحليل <span class="term">multilayer solids</span>، افترضنا وجود <span class="term">perfect contact</span> بين الطبقات. لكن في الواقع، حتى الأسطح التي تبدو ملساء تكون <span class="term">microscopically rough</span> وتحتوي على <span class="term">peaks</span> و<span class="term">valleys</span>.</p>
@@ -1911,21 +1941,24 @@ The three resistances are in series:
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermal-contact-resistance"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 8 ==================== -->
-<section class="section" id="sec8">
+<section class="section" id="sec8" data-task="generalized-resistance-networks">
 <div class="section-header">
 <div class="section-icon">🧩</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Generalized Thermal Resistance Networks</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="generalized-resistance-networks"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-3 — Parallel &amp; Series-Parallel Arrangements</span>
 </div>
-<button class="task-check" data-task="sec8" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">8</span></span>
-</button>
 </div>
 
 <p>يمكن استخدام <span class="term">Thermal Resistance Concept</span> أيضًا في <span class="term">steady heat transfer</span> الذي يحتوي على <span class="term">parallel layers</span> و<span class="term">series-parallel arrangements</span>.</p>
@@ -2097,21 +2130,24 @@ Area = \((0.22\;\text{m})(1\;\text{m}) = 0.22\;\text{m}^2\), Thickness = \(0.16\
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="generalized-resistance-networks"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 9 ==================== -->
-<section class="section" id="sec9">
+<section class="section" id="sec9" data-task="cylindrical-conduction">
 <div class="section-header">
 <div class="section-icon">🔵</div>
 <div class="section-titles">
-<h2>Heat Conduction in Cylinders &amp; Spheres</h2>
+<div class="section-heading-row">
+<h2>Heat Conduction in Cylinders</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="cylindrical-conduction"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-4 — Multilayered Cylindrical &amp; Spherical Systems</span>
 </div>
-<button class="task-check" data-task="sec9" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">9</span></span>
-</button>
 </div>
 
 <p>عند انتقال الحرارة خلال <span class="term">cylinders</span> و<span class="term">spheres</span> الطويلة، مثل <span class="term">hot-water pipe</span> الذي يفقد حرارة باستمرار إلى الهواء المحيط، تتحرك الحرارة في الاتجاه الشعاعي <span class="term">radial direction</span> فقط. وفي حالة <span class="term">steady-state</span> يمكن التعامل مع كل طبقة كـ<span class="term">thermal resistance</span> مستقلة، بشرط تحقق الافتراضات التالية:</p>
@@ -2221,7 +2257,25 @@ Area = \((0.22\;\text{m})(1\;\text{m}) = 0.22\;\text{m}^2\), Thickness = \(0.16\
 <p>المساحة \(A = 2\pi r L\) تزداد مع \(r\) بينما \(\dot{Q}\) ثابتة، لذلك يتناقص <span class="term">heat flux</span> \(\dot{q} = \dot{Q}/A\) مع \(r\) (يتناسب مع \(1/r\))، ومعه \(|dT/dr|\). فلا يكون \(dT/dr\) ثابتًا كما في الـ plane wall، ويظهر التكامل \(\int dr/r\) الذي ينتج \(\ln(r_2/r_1)\) في \(R_{cyl}\). ولهذا تتغير \(T(r)\) <strong>لوغاريتميًا</strong> داخل الجدار وليس خطيًا.</p>
 </div>
 
-<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:24px 0 12px;">Single Spherical Layer</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="cylindrical-conduction"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec9b" data-task="spherical-multilayer-conduction">
+<div class="section-header">
+<div class="section-icon">🌐</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Spherical &amp; Multilayered Shells</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="spherical-multilayer-conduction"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-4 — Spherical Layers &amp; Composite Cylinders/Spheres</span>
+</div>
+</div>
+<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:18px 0 12px;">Single Spherical Layer</h3>
 <p>نأخذ <span class="term">spherical shell</span> نصف قطريه \(r_1\) و\(r_2\) ومعامل توصيله \(k\) ودرجتي حرارة سطحيه \(T_1\) و\(T_2\) (المقطع في Figure 3–24 يمثل الحالتين).</p>
 
 <div class="proof-box">
@@ -2417,6 +2471,24 @@ Area = \((0.22\;\text{m})(1\;\text{m}) = 0.22\;\text{m}^2\), Thickness = \(0.16\
 
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="spherical-multilayer-conduction"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec9c" data-task="cylinders-spheres-examples">
+<div class="section-header">
+<div class="section-icon">🧮</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Cylinders &amp; Spheres — Worked Examples</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="cylinders-spheres-examples"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-4 — Solved Examples 3–7 &amp; 3–8</span>
+</div>
+</div>
 <!-- ===== EXAMPLE 3-7 ===== -->
 <div class="example-card">
 <div class="example-header"><h3>Example 3–7: Heat Transfer to a Spherical Container</h3></div>
@@ -2637,21 +2709,24 @@ Steam at 320°C flows through a cast-iron pipe (<em>k</em> = 80 W/m·K) with <em
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="cylinders-spheres-examples"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 10 ==================== -->
-<section class="section" id="sec10">
+<section class="section" id="sec10" data-task="critical-radius-insulation">
 <div class="section-header">
 <div class="section-icon">🎯</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Critical Radius of Insulation</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="critical-radius-insulation"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-5 — Opposing Effects of Insulation</span>
 </div>
-<button class="task-check" data-task="sec10" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">10</span></span>
-</button>
 </div>
 
 <p>في <span class="term">Plane Wall</span>، إضافة <span class="term">insulation</span> دائمًا تقلل <span class="term">heat transfer</span> لأن المساحة لا تتغير. لكن في <span class="term">cylinders</span> و<span class="term">spheres</span> يحدث تأثيران متعاكسان:</p>
@@ -2823,21 +2898,24 @@ At \(r_2 = 12.5\;\text{mm}\):
 </div>
 
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="critical-radius-insulation"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 11 ==================== -->
-<section class="section" id="sec11">
+<section class="section" id="sec11" data-task="fins-equation">
 <div class="section-header">
 <div class="section-icon">🪶</div>
 <div class="section-titles">
-<h2>Extended Surfaces — Fins</h2>
+<div class="section-heading-row">
+<h2>Extended Surfaces &amp; General Fin Equation</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="fins-equation"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-6 — Fin Equation, Temperature Distribution &amp; Efficiency</span>
 </div>
-<button class="task-check" data-task="sec11" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">11</span></span>
-</button>
 </div>
 
 <!-- ==================== 1. PHYSICAL CONCEPT OF FINS ==================== -->
@@ -3029,7 +3107,25 @@ At \(r_2 = 12.5\;\text{mm}\):
 </ul>
 </div>
 
-<!-- ==================== 3. GENERAL SOLUTION AND BOUNDARY CONDITIONS ==================== -->
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="fins-equation"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec11b" data-task="fin-boundary-conditions">
+<div class="section-header">
+<div class="section-icon">📏</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Fin Tip Boundary Conditions &amp; Corrected Length</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="fin-boundary-conditions"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-6 — Boundary Conditions (Cases 1–4) &amp; Corrected Length</span>
+</div>
+</div>
+
 <h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:24px 0 12px;">General Solution and Boundary Conditions</h3>
 
 <p>المعادلة الحاكمة \(\frac{d^2\theta}{dx^2} - m^2\theta = 0\) هي معادلة تفاضلية خطية متجانسة من الدرجة الثانية ذات معاملات ثابتة (<span class="term">linear, homogeneous, second-order ODE with constant coefficients</span>).</p>
@@ -3539,8 +3635,25 @@ At \(r_2 = 12.5\;\text{mm}\):
 </div>
 </div>
 
-<!-- ==================== 8. FIN EFFICIENCY ==================== -->
-<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:24px 0 12px;">Fin Efficiency</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="fin-boundary-conditions"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec11c" data-task="fin-efficiency">
+<div class="section-header">
+<div class="section-icon">⚙️</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Fin Efficiency &amp; Common Geometries</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="fin-efficiency"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-6 — Fin Efficiency &amp; Tip Comparison</span>
+</div>
+</div>
+
 
 <p>في الواقع، تنخفض درجة حرارة الزعنفة كلما ابتعدنا عن القاعدة، مما يعني أن مساحة سطح الزعنفة لا تنقل الحرارة بالتساوي؛ فالأجزاء القريبة من الطرف تفقد حرارة أقل بسبب انخفاض فرق درجات الحرارة بينها وبين المائع. لو كانت مادة الزعنفة موصلاً فائقًا ومثاليًا للحرارة (\(k \to \infty\))، لظلت الزعنفة بأكملها عند درجة حرارة القاعدة \(T_b\)، ولكان معدل انتقال الحرارة عند قيمته القصوى المطلقة:</p>
 
@@ -3774,21 +3887,24 @@ At \(r_2 = 12.5\;\text{mm}\):
 \[ \eta_{adiabatic} = \frac{\tanh(mL)}{mL} \]
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="fin-efficiency"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 12 ==================== -->
-<section class="section" id="sec12">
+<section class="section" id="sec12" data-task="fin-effectiveness">
 <div class="section-header">
 <div class="section-icon">📏</div>
 <div class="section-titles">
-<h2>Fin Effectiveness, Performance &amp; Design</h2>
+<div class="section-heading-row">
+<h2>Fin Effectiveness &amp; Overall Surface Performance</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="fin-effectiveness"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-6 — Fin Effectiveness, Proper Length, Heat Sinks</span>
 </div>
-<button class="task-check" data-task="sec12" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">12</span></span>
-</button>
 </div>
 
 <p>عند إضافة زعانف (<span class="term">fins</span>) إلى سطح ما لتعزيز انتقال الحرارة، فإن الزعنفة بحد ذاتها تمثل مقاومة حرارية إضافية بالتوصيل (<span class="term">conduction resistance</span>) مقارنة بالقاعدة الأصلية. لذا، فإن إضافة الزعانف لا تضمن دائمًا زيادة في معدل انتقال الحرارة! لتقييم الأداء الحقيقي للزعنفة وتحديد ما إذا كان استخدامها مبررًا من الناحية الهندسية والاقتصادية، نستخدم مقياسًا أساسيًا يُعرف بـ <strong>فعالية الزعنفة (<span class="term">Fin Effectiveness</span>)</strong>.</p>
@@ -4103,8 +4219,25 @@ Canceling the common term \(h (T_b - T_\infty)\) yields:
 </ul>
 <p>هذا المعيار مشابه لعدد بيوت (<span class="term">Biot number</span>)، وهو يتحقق عمليًا في جميع الزعانف المعدنية الرقيقة المصنوعة من مواد عالية الموصلية كالنحاس والألمنيوم.</p>
 
-<!-- ==================== 8. HEAT SINKS AND THERMAL RESISTANCE ==================== -->
-<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:24px 0 12px;">Heat Sinks and Thermal Resistance</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="fin-effectiveness"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec12b" data-task="heat-sinks-fin-examples">
+<div class="section-header">
+<div class="section-icon">🖥️</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Heat Sinks &amp; Fin Worked Examples</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="heat-sinks-fin-examples"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-6 — Heat Sinks &amp; Solved Examples 3–10 to 3–13</span>
+</div>
+</div>
+<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:18px 0 12px;">Heat Sinks and Thermal Resistance</h3>
 
 <p>المشتتات الحرارية (<span class="term">Heat Sinks</span>) هي أسطح مزعنفة متخصصة مصممة ومجهزة لتبريد المكونات الإلكترونية الدقيقة مثل المعالجات الرقمية وترانزستورات القدرة (<span class="term">power transistors</span>). يُعبر المصنعون والمهندسون عن أداء المشتت بدلالة <strong>المقاومة الحرارية (<span class="term">Thermal Resistance</span>)</strong> بين قاعدة المشتت والوسط المحيط:</p>
 
@@ -4460,21 +4593,24 @@ Determine the number of fins \(n\) from required \(\varepsilon_{\text{fin,overal
 </div>
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="heat-sinks-fin-examples"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== SECTION 13 ==================== -->
-<section class="section" id="sec13">
+<section class="section" id="sec13" data-task="walls-roofs-conduction">
 <div class="section-header">
 <div class="section-icon">🏠</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Heat Transfer through Walls &amp; Roofs</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="walls-roofs-conduction"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">§ 3-7 — Building Envelope, R-value, Insulation</span>
 </div>
-<button class="task-check" data-task="sec13" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">13</span></span>
-</button>
 </div>
 
 <p>
@@ -4803,6 +4939,24 @@ Determine the number of fins \(n\) from required \(\varepsilon_{\text{fin,overal
 <div class="fig-caption">Figure 3–57: Thermal resistance network for heat transfer through an unvented attic system</div>
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="walls-roofs-conduction"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec13b" data-task="r-value-examples-summary">
+<div class="section-header">
+<div class="section-icon">📊</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Wall R-Value Examples &amp; Resistance Summary</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="r-value-examples-summary"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-7 — Examples 3–18, 3–19 &amp; Method Summary</span>
+</div>
+</div>
 <!-- 6. Example 3–18 -->
 <div class="example-card">
 <div class="example-header"><h3>Example 3–18: The R-Value of a Wood Frame Wall</h3></div>
@@ -5111,8 +5265,25 @@ Determine the overall R-value of the wood frame wall in Example 3–18 if the 13
 </p>
 </div>
 
-<!-- 10. Conduction Shape Factor -->
-<h3 style="color:var(--navy);font-family:'Playfair Display',serif;margin:24px 0 12px;">10. Conduction Shape Factor</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="r-value-examples-summary"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+<hr class="section-divider">
+
+<section class="section" id="sec13c" data-task="conduction-shape-factor">
+<div class="section-header">
+<div class="section-icon">📐</div>
+<div class="section-titles">
+<div class="section-heading-row">
+<h2>Conduction Shape Factor</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="conduction-shape-factor"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-sub">§ 3-8 — Multidimensional Conduction Shape Factor S</span>
+</div>
+</div>
+
 
 <p>
 في المسائل ثنائية وثلاثية الأبعاد (<span class="term">2-D and 3-D Steady Conduction</span>) ذات الأشكال الهندسية المعقدة بين سطحين متساويين في درجة الحرارة (\(T_1\) و \(T_2\))، لا تنطبق معادلات البعد الواحد البسيطة. في هذه الحالات، يُستخدم <strong>معامل شكل التوصيل (<span class="term">Conduction Shape Factor</span> — \(S\))</strong>:
@@ -5137,15 +5308,22 @@ Determine the overall R-value of the wood frame wall in Example 3–18 if the 13
 </ul>
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="conduction-shape-factor"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 <hr class="section-divider">
 
 <!-- ==================== KEY RELATIONS SUMMARY ==================== -->
-<section class="section">
+<section class="section" id="sec-key-relations" data-task="key-relations-summary">
 <div class="section-header">
 <div class="section-icon">📋</div>
 <div class="section-titles">
+<div class="section-heading-row">
 <h2>Key Relations Summary</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="key-relations-summary"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-sub">Chapter 3 — Quick Reference</span>
 </div>
 </div>
@@ -5190,6 +5368,10 @@ Determine the overall R-value of the wood frame wall in Example 3–18 if the 13
 <p>في <span class="term">insulation</span> على <span class="term">cylinders/spheres</span>: لا يكفي القول "insulation تزيد resistance" — يجب مراعاة زيادة <span class="term">convection area</span> أيضًا. لذلك يوجد <span class="term">Critical Radius</span>.</p>
 </div>
 
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="key-relations-summary"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 </main>
@@ -5220,6 +5402,12 @@ Determine the overall R-value of the wood frame wall in Example 3–18 if the 13
 <div class="closing-prayer">
 <div class="closing-prayer-card">
 <p>🤲 ولا تنسوا الصلاة على النبي صلى الله عليه وسلم، والدعاء لإخوانكم في فلسطين وغزة وفي جميع بقاع الأرض، وأن ينصر الله المسلمين المستضعفين. 🤲</p>
+<div class="salat-player">
+  <div class="salat-player-label">🔊 صلّي على محمد ﷺ</div>
+  <audio id="salatAudio" controls preload="auto" aria-label="تسجيل صوتي: صلّي على محمد">
+    <source src="../assets/audio/salli-ala-muhammad.mp3" type="audio/mpeg">
+  </audio>
+</div>
 </div>
 </div>
 
@@ -5302,208 +5490,170 @@ wrap.classList.remove('is-open');
 });
 })();
 
-// ===== TASK COMPLETION SYSTEM =====
+// ===== INTERACTIVE STUDY TASKS, PROGRESS TRACKING & DHIKR NOTIFICATIONS =====
 (function(){
-  var STORAGE_KEY = 'ch3_tasks';
-  var TOTAL_TASKS = 13;
-  var messages = [
-    'استمر! 🔥', 'عاش! كمل كده 👏', 'أحسنت! 💪',
-    'مهمة خلصت، واحدة كمان! 🚀', 'جامد جدًا! ⭐', 'Keep going! 🔥',
-    'ممتاز! 🌟', 'يلا نكمل! 💥', 'برافو عليك! 🎯'
+  var STORAGE_KEY = 'ch3StudyTasks';
+  var DHIKR_LIST = [
+    'سبحان الله.',
+    'الحمد لله.',
+    'الله أكبر.',
+    'لا إله إلا الله.',
+    'سبحان الله والحمد لله ولا إله إلا الله والله أكبر.',
+    'صلّي على محمد.'
   ];
+  var SPECIAL_DHIKR = 'صلّي على محمد.';
 
-  // Load saved state
-  function loadState(){
-    try{
-      var s = localStorage.getItem(STORAGE_KEY);
-      return s ? JSON.parse(s) : {};
-    } catch(e){ return {}; }
-  }
-  function saveState(state){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
-  }
+  var checkboxes = Array.prototype.slice.call(document.querySelectorAll('.task-cb[data-task-id]'));
+  if(!checkboxes.length) return;
 
-  // Update progress bar
-  function updateProgress(state){
-    var count = Object.keys(state).filter(function(k){ return state[k]; }).length;
-    var fill = document.getElementById('progressFill');
-    var text = document.getElementById('progressText');
-    if(fill) fill.style.width = (count / TOTAL_TASKS * 100) + '%';
-    if(text) text.textContent = count + ' / ' + TOTAL_TASKS + ' Tasks';
-    return count;
-  }
+  var taskIds = [];
+  var taskControls = {};
+  checkboxes.forEach(function(cb){
+    var id = cb.getAttribute('data-task-id');
+    if(!taskControls[id]){
+      taskIds.push(id);
+      taskControls[id] = [];
+    }
+    taskControls[id].push(cb);
+  });
 
-  // Mini confetti burst
-  function miniConfetti(x, y){
-    var canvas = document.getElementById('confettiCanvas');
-    if(!canvas){
-      canvas = document.createElement('canvas');
-      canvas.id = 'confettiCanvas';
-      document.body.appendChild(canvas);
-    }
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    var ctx = canvas.getContext('2d');
-    var colors = ['#1ABC9C','#2E86C1','#F0B429','#E74C3C','#9B59B6','#FF6B6B','#48C9B0'];
-    var particles = [];
-    for(var i = 0; i < 35; i++){
-      particles.push({
-        x: x, y: y,
-        vx: (Math.random() - 0.5) * 12,
-        vy: (Math.random() - 0.7) * 12,
-        w: Math.random() * 8 + 4,
-        h: Math.random() * 6 + 3,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 15,
-        gravity: 0.3,
-        life: 1
-      });
-    }
-    var frame;
-    function animate(){
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var alive = false;
-      particles.forEach(function(p){
-        if(p.life <= 0) return;
-        alive = true;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.rotation += p.rotSpeed;
-        p.life -= 0.018;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation * Math.PI / 180);
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-        ctx.restore();
-      });
-      if(alive) frame = requestAnimationFrame(animate);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    animate();
-  }
-
-  // Big confetti for chapter completion
-  function bigConfetti(){
-    var canvas = document.getElementById('confettiCanvas');
-    if(!canvas){
-      canvas = document.createElement('canvas');
-      canvas.id = 'confettiCanvas';
-      document.body.appendChild(canvas);
-    }
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    var ctx = canvas.getContext('2d');
-    var colors = ['#1ABC9C','#2E86C1','#F0B429','#E74C3C','#9B59B6','#FF6B6B','#48C9B0','#FFD700','#FF69B4'];
-    var particles = [];
-    for(var i = 0; i < 120; i++){
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 200,
-        vx: (Math.random() - 0.5) * 6,
-        vy: Math.random() * 3 + 2,
-        w: Math.random() * 10 + 5,
-        h: Math.random() * 8 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 10,
-        gravity: 0.08,
-        life: 1
-      });
-    }
-    function animate(){
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var alive = false;
-      particles.forEach(function(p){
-        if(p.life <= 0) return;
-        alive = true;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.rotation += p.rotSpeed;
-        p.life -= 0.006;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation * Math.PI / 180);
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-        ctx.restore();
-      });
-      if(alive) requestAnimationFrame(animate);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    animate();
-  }
-
-  // Show motivational message
-  function showMessage(btn){
-    var old = btn.parentNode.querySelector('.task-msg');
-    if(old) old.remove();
-    var msg = document.createElement('span');
-    msg.className = 'task-msg';
-    msg.textContent = messages[Math.floor(Math.random() * messages.length)];
-    btn.parentNode.appendChild(msg);
-    setTimeout(function(){
-      msg.style.animation = 'msgFade .4s ease forwards';
-      setTimeout(function(){ msg.remove(); }, 400);
-    }, 2000);
-  }
-
-  // Init
-  var state = loadState();
-  var buttons = document.querySelectorAll('.task-check');
-  buttons.forEach(function(btn){
-    var taskId = btn.getAttribute('data-task');
-    var section = document.getElementById(taskId);
-    // Restore saved state
-    if(state[taskId]){
-      btn.classList.add('completed');
-      if(section) section.classList.add('task-done');
-    }
-    btn.addEventListener('click', function(){
-      var isCompleted = btn.classList.contains('completed');
-      if(isCompleted){
-        // Uncomplete
-        btn.classList.remove('completed');
-        if(section) section.classList.remove('task-done');
-        state[taskId] = false;
-      } else {
-        // Complete
-        btn.classList.add('completed');
-        if(section) section.classList.add('task-done');
-        state[taskId] = true;
-        // Confetti
-        var rect = btn.getBoundingClientRect();
-        miniConfetti(rect.left + rect.width/2, rect.top + rect.height/2);
-        // Message
-        showMessage(btn);
+  var state = {};
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed && typeof parsed === 'object'){
+        taskIds.forEach(function(id){ state[id] = !!parsed[id]; });
       }
-      saveState(state);
-      var count = updateProgress(state);
-      // Chapter complete?
-      if(count >= TOTAL_TASKS){
-        var banner = document.getElementById('chapterBanner');
-        if(banner) banner.style.display = 'block';
-        setTimeout(bigConfetti, 300);
-      } else {
-        var banner = document.getElementById('chapterBanner');
-        if(banner) banner.style.display = 'none';
+    }
+  }catch(e){}
+
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var elCompleted = document.getElementById('progCompleted');
+  var elTotal = document.getElementById('progTotal');
+  var elRemaining = document.getElementById('progRemaining');
+  var elPercent = document.getElementById('progPercent');
+  var elFill = document.getElementById('progBarFill');
+  var elTrack = document.getElementById('progTrack');
+
+  function getStats(){
+    var total = taskIds.length;
+    var completed = 0;
+    for(var i=0; i<total; i++){
+      if(state[taskIds[i]]) completed++;
+    }
+    var remaining = total - completed;
+    var pct = total > 0 ? ((completed / total) * 100) : 0;
+    return { total: total, completed: completed, remaining: remaining, pct: pct };
+  }
+
+  function syncTaskDOM(id){
+    var done = !!state[id];
+    var list = taskControls[id] || [];
+    for(var i=0; i<list.length; i++){
+      var cb = list[i];
+      cb.checked = done;
+      var endLabel = cb.closest ? cb.closest('.task-end-label') : null;
+      if(endLabel){
+        if(done){ endLabel.classList.add('is-completed'); } else { endLabel.classList.remove('is-completed'); }
+        var txt = endLabel.querySelector('.task-end-text');
+        if(txt){ txt.textContent = done ? 'Completed' : 'Mark as Completed'; }
+      }
+    }
+    var sec = document.querySelector('section[data-task="' + id + '"]');
+    if(sec){
+      if(done){ sec.classList.add('is-done'); } else { sec.classList.remove('is-done'); }
+    }
+  }
+
+  function renderProgress(){
+    var s = getStats();
+    var pctStr = s.pct.toFixed(1) + '%';
+    if(elCompleted) elCompleted.textContent = String(s.completed);
+    if(elTotal) elTotal.textContent = String(s.total);
+    if(elRemaining) elRemaining.textContent = String(s.remaining);
+    if(elPercent) elPercent.textContent = pctStr;
+    if(elFill) elFill.style.width = pctStr;
+    if(elTrack) elTrack.setAttribute('aria-valuenow', s.pct.toFixed(1));
+    return s;
+  }
+
+  // Play exact user-provided audio recording for "صلّي على محمد"
+  function playSalatRecording(){
+    var audio = document.getElementById('salatAudio');
+    if(!audio) return;
+    try{
+      audio.pause();
+      audio.currentTime = 0;
+      var p = audio.play();
+      if(p && typeof p.catch === 'function'){
+        p.catch(function(){});
+      }
+    }catch(e){}
+  }
+
+  var elToast = document.getElementById('dhikrToast');
+  var elDhikrText = document.getElementById('dhikrText');
+  var elDhikrRem = document.getElementById('dhikrRem');
+  var elAudioBtn = document.getElementById('dhikrAudioBtn');
+  var lastDhikrIdx = -1;
+  var toastTimer = null;
+
+  if(elAudioBtn){
+    elAudioBtn.addEventListener('click', playSalatRecording);
+  }
+
+  function showDhikrNotification(stats){
+    var idx;
+    do{
+      idx = Math.floor(Math.random() * DHIKR_LIST.length);
+    }while(DHIKR_LIST.length > 1 && idx === lastDhikrIdx);
+    lastDhikrIdx = idx;
+
+    var phrase = DHIKR_LIST[idx];
+    var isSalat = (phrase === SPECIAL_DHIKR);
+    var doneCount = stats && typeof stats.completed === 'number' ? stats.completed : 0;
+    var remCount = stats && typeof stats.remaining === 'number' ? stats.remaining : 0;
+    if(elDhikrText) elDhikrText.textContent = phrase;
+    if(elDhikrRem) elDhikrRem.textContent = 'Completed: ' + doneCount + (doneCount === 1 ? ' Task' : ' Tasks') + ' · Remaining: ' + remCount;
+    if(elAudioBtn) elAudioBtn.hidden = !isSalat;
+    if(elToast){
+      elToast.classList.add('is-visible');
+      elToast.setAttribute('aria-hidden', 'false');
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        elToast.classList.remove('is-visible');
+        elToast.setAttribute('aria-hidden', 'true');
+        if(elAudioBtn) elAudioBtn.hidden = true;
+      }, 2000);
+    }
+
+    if(isSalat){
+      playSalatRecording();
+    }
+  }
+
+  taskIds.forEach(syncTaskDOM);
+  renderProgress();
+
+  checkboxes.forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var id = cb.getAttribute('data-task-id');
+      var wasDone = !!state[id];
+      var nowDone = !!cb.checked;
+      state[id] = nowDone;
+      syncTaskDOM(id);
+      saveState();
+      var stats = renderProgress();
+      if(!wasDone && nowDone){
+        showDhikrNotification(stats);
       }
     });
   });
-  updateProgress(state);
-  // Check if already all complete on load
-  var initialCount = Object.keys(state).filter(function(k){ return state[k]; }).length;
-  if(initialCount >= TOTAL_TASKS){
-    var banner = document.getElementById('chapterBanner');
-    if(banner) banner.style.display = 'block';
-  }
 })();
-
 
 // ===== DERIVATION TOGGLES (visible by default) =====
 (function(){

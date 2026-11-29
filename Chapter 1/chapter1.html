@@ -30,6 +30,13 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 </button>
 <div class="eye-overlay" aria-hidden="true"></div>
 
+<!-- Floating Islamic Dhikr Notification -->
+<div class="dhikr-toast" id="dhikrToast" role="status" aria-live="polite" aria-hidden="true">
+  <div class="dhikr-text" id="dhikrText"></div>
+  <div class="dhikr-rem" id="dhikrRem"></div>
+  <button type="button" class="dhikr-audio-btn" id="dhikrAudioBtn" hidden aria-label="تشغيل الصوت: صلّي على محمد">🔊 استمع</button>
+</div>
+
 <!-- Header -->
 <header class="hero-header">
 <span class="header-badge">HEAT TRANSFER · CHAPTER 1</span>
@@ -42,23 +49,6 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <span class="meta-pill">📐 Fourier · Newton · Stefan–Boltzmann</span>
 </div>
 </header>
-
-<!-- Task Progress -->
-<div class="task-progress-wrapper">
-  <div class="task-progress-bar">
-    <div class="task-progress-fill" id="progressFill"></div>
-  </div>
-  <div class="task-progress-text" id="progressText">0 / 17 Tasks</div>
-</div>
-
-<!-- Chapter Complete Banner (hidden by default) -->
-<div class="chapter-complete-banner" id="chapterBanner" style="display:none;">
-  <div class="banner-content">
-    <span class="banner-emoji">🏆</span>
-    <h2>Chapter 1 Completed!</h2>
-    <p>خلصت Chapter 1! عاش عليك! 🎉</p>
-  </div>
-</div>
 
 <!-- Opening Dua -->
 <div class="dua-wrapper">
@@ -89,20 +79,34 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <a href="#sec2" class="toc-item"><span class="toc-num">2</span>Heat and the Driving Force</a>
 <a href="#sec3" class="toc-item"><span class="toc-num">3</span>Thermodynamic Laws</a>
 <a href="#sec4" class="toc-item"><span class="toc-num">4</span>Basic Mechanisms of Heat Transfer</a>
-<a href="#sec5" class="toc-item"><span class="toc-num">5</span>Applications & Real Systems</a>
+<a href="#sec5" class="toc-item"><span class="toc-num">5</span>Applications &amp; Real Systems</a>
 <a href="#sec6" class="toc-item"><span class="toc-num">6</span>Historical Background</a>
-<a href="#sec7" class="toc-item"><span class="toc-num">7</span>Engineering Heat Transfer & Modeling</a>
-<a href="#sec8" class="toc-item"><span class="toc-num">8</span>Energy, Internal Energy & Enthalpy</a>
-<a href="#sec9" class="toc-item"><span class="toc-num">9</span>Specific Heats & Properties</a>
-<a href="#sec10" class="toc-item"><span class="toc-num">10</span>Energy Transfer & First Law</a>
-<a href="#sec11" class="toc-item"><span class="toc-num">11</span>Conduction — Fourier's Law</a>
-<a href="#sec12" class="toc-item"><span class="toc-num">12</span>Thermal Conductivity & Diffusivity</a>
-<a href="#sec13" class="toc-item"><span class="toc-num">13</span>Convection — Newton's Law of Cooling</a>
-<a href="#sec14" class="toc-item"><span class="toc-num">14</span>Radiation — Stefan–Boltzmann Law</a>
-<a href="#sec15" class="toc-item"><span class="toc-num">15</span>Simultaneous Heat Transfer Mechanisms</a>
-<a href="#sec16" class="toc-item"><span class="toc-num">16</span>Prevention through Design (PtD)</a>
-<a href="#sec17" class="toc-item"><span class="toc-num">17</span>Problem-Solving Technique</a>
+<a href="#sec7" class="toc-item"><span class="toc-num">7</span>Engineering Heat Transfer &amp; Modeling</a>
+<a href="#sec8" class="toc-item"><span class="toc-num">8</span>Energy, Internal Energy &amp; Enthalpy</a>
+<a href="#sec9" class="toc-item"><span class="toc-num">9</span>Specific Heats &amp; Properties</a>
+<a href="#sec10" class="toc-item"><span class="toc-num">10</span>Energy Transfer Mechanisms &amp; Heat Flux</a>
+<a href="#sec10b" class="toc-item"><span class="toc-num">11</span>First Law &amp; Energy Balance</a>
+<a href="#sec11" class="toc-item"><span class="toc-num">12</span>Conduction — Fourier's Law</a>
+<a href="#sec12" class="toc-item"><span class="toc-num">13</span>Thermal Conductivity</a>
+<a href="#sec12b" class="toc-item"><span class="toc-num">14</span>Thermal Diffusivity</a>
+<a href="#sec13" class="toc-item"><span class="toc-num">15</span>Convection — Newton's Law of Cooling</a>
+<a href="#sec14" class="toc-item"><span class="toc-num">16</span>Radiation — Stefan–Boltzmann Law</a>
+<a href="#sec14b" class="toc-item"><span class="toc-num">17</span>Combined Convection &amp; Radiation</a>
+<a href="#sec15" class="toc-item"><span class="toc-num">18</span>Simultaneous Heat Transfer Mechanisms</a>
+<a href="#sec16" class="toc-item"><span class="toc-num">19</span>Prevention through Design (PtD)</a>
+<a href="#sec17" class="toc-item"><span class="toc-num">20</span>Problem-Solving Technique</a>
+<a href="#sec18" class="toc-item toc-full"><span class="toc-num">21</span>Chapter Takeaways — خلاصة الفصل</a>
 </div>
+</div>
+<div class="progress-strip" id="progressDock" aria-label="Study progress tracker">
+  <div class="progress-stats">
+    <span>Completed: <strong id="progCompleted">0</strong> / <span id="progTotal">21</span></span>
+    <span>Remaining: <strong id="progRemaining">21</strong></span>
+    <span>Progress: <strong id="progPercent">0.0%</strong></span>
+  </div>
+  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progTrack">
+    <div class="progress-fill" id="progBarFill"></div>
+  </div>
 </div>
 </div>
 
@@ -111,17 +115,16 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <main class="content-wrapper">
 
 <!-- ===================== SECTION 1 ===================== -->
-<section class="section" id="sec1">
+<section class="section" id="sec1" data-task="thermo-vs-heat-transfer">
 <div class="section-header">
 <div class="section-icon">🔄</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Thermodynamics vs. Heat Transfer</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermo-vs-heat-transfer"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">COMPARISON · ENERGY QUANTITIES vs. RATES</span>
 </div>
-<button class="task-check" data-task="sec1" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">1</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -159,22 +162,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <p><strong><span class="term">Heat Transfer</span></strong> → <em>How fast is the energy transferred?</em> (ما مدى سرعة انتقال الطاقة؟)</p>
 <p>يتعامل <span class="term">Thermodynamics</span> أساسًا مع حالات الاتزان (<span class="term">equilibrium states</span>)، بينما <span class="term">Heat Transfer</span> ظاهرة لا اتزانية (<span class="term">nonequilibrium phenomenon</span>) لأن انتقال الحرارة يتطلب وجود فرق في درجة الحرارة.</p>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermo-vs-heat-transfer"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 2 ===================== -->
-<section class="section" id="sec2">
+<section class="section" id="sec2" data-task="heat-driving-force">
 <div class="section-header">
 <div class="section-icon">🌡️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Heat and the Driving Force for Heat Transfer</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="heat-driving-force"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">TEMPERATURE DIFFERENCE · TEMPERATURE GRADIENT</span>
 </div>
-<button class="task-check" data-task="sec2" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">2</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -206,22 +212,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <img src="images/figure-1-2.jpg" alt="Figure 1-2: Temperature gradient illustration">
 <figcaption>Figure 1–2: توضيح Temperature Gradient وعلاقته بمعدل انتقال الحرارة</figcaption>
 </figure>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="heat-driving-force"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 3 ===================== -->
-<section class="section" id="sec3">
+<section class="section" id="sec3" data-task="thermodynamic-laws">
 <div class="section-header">
 <div class="section-icon">⚖️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Thermodynamic Laws in Heat Transfer</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermodynamic-laws"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">FIRST LAW · SECOND LAW</span>
 </div>
-<button class="task-check" data-task="sec3" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">3</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -239,22 +248,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <span class="formula-label">Direction of Spontaneous Heat Transfer</span>
 \[\boxed{T_{\text{hot}} \rightarrow T_{\text{cold}}}\]
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermodynamic-laws"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 4 ===================== -->
-<section class="section" id="sec4">
+<section class="section" id="sec4" data-task="basic-mechanisms">
 <div class="section-header">
 <div class="section-icon">🔥</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Basic Mechanisms of Heat Transfer</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="basic-mechanisms"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">CONDUCTION · CONVECTION · RADIATION</span>
 </div>
-<button class="task-check" data-task="sec4" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">4</span></span>
-</button>
 </div>
 
 <p>توجد ثلاثة أنماط (<span class="term">modes</span>) أساسية لانتقال الحرارة، وجميعها تتطلب وجود <span class="term">Temperature Difference</span>، وتنقل الطاقة من <span class="term">high-temperature medium</span> إلى <span class="term">low-temperature medium</span>:</p>
@@ -281,22 +293,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <img src="images/figure-1-9.webp" alt="Figure 1-9: Three modes of heat transfer">
 <figcaption>Figure 1–9: الأنماط الثلاثة الأساسية لانتقال الحرارة</figcaption>
 </figure>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="basic-mechanisms"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 5 ===================== -->
-<section class="section" id="sec5">
+<section class="section" id="sec5" data-task="applications-real-systems">
 <div class="section-header">
 <div class="section-icon">🏗️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Heat Transfer in Real Systems & Applications</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="applications-real-systems"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">SIMULTANEOUS MECHANISMS · ENGINEERING APPLICATIONS</span>
 </div>
-<button class="task-check" data-task="sec5" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">5</span></span>
-</button>
 </div>
 
 <p>في الأنظمة العملية، يمكن أن تعمل الآليات الثلاث في وقت واحد. فمثلاً، الحرارة المغادرة لسطح مُسخَّن قد تشمل:</p>
@@ -338,22 +353,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 </tbody>
 </table>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="applications-real-systems"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 6 ===================== -->
-<section class="section" id="sec6">
+<section class="section" id="sec6" data-task="historical-background">
 <div class="section-header">
 <div class="section-icon">📜</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Historical Understanding of Heat</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="historical-background"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">KINETIC THEORY · CALORIC THEORY · RUMFORD & JOULE</span>
 </div>
-<button class="task-check" data-task="sec6" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">6</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -379,22 +397,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <div class="note-title">📌 ملاحظة تاريخية</div>
 <p><span class="term">Caloric Theory</span> عفا عليها الزمن علميًا، لكن تطورها التاريخي أسهم في بناء علمي <span class="term">Thermodynamics</span> و<span class="term">Heat Transfer</span>.</p>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="historical-background"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 7 ===================== -->
-<section class="section" id="sec7">
+<section class="section" id="sec7" data-task="engineering-modeling">
 <div class="section-header">
 <div class="section-icon">⚙️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Engineering Heat Transfer & Modeling</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="engineering-modeling"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">RATING · SIZING · EXPERIMENTAL · ANALYTICAL · MATHEMATICAL MODELING</span>
 </div>
-<button class="task-check" data-task="sec7" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">7</span></span>
-</button>
 </div>
 
 <p>يُستخدم تحليل <span class="term">Heat Transfer</span> بشكل أساسي في تصميم معدات مثل: <span class="term">Heat Exchangers</span>، <span class="term">Boilers</span>، <span class="term">Condensers</span>، <span class="term">Radiators</span>، <span class="term">Furnaces</span>، <span class="term">Refrigerators</span>، و<span class="term">Solar Collectors</span>.</p>
@@ -479,22 +500,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <div class="eq-scroll">\[\text{Calcium deposits} \rightarrow \text{Fouling} \rightarrow \text{Reduced heat-transfer performance}\]</div>
 <p>لذلك يجب تصميم/اختيار الـ<span class="term">Heat Exchanger</span> مع الأخذ بعين الاعتبار <span class="term">Fouling</span> المتوقع بمرور الوقت.</p>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="engineering-modeling"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 8 ===================== -->
-<section class="section" id="sec8">
+<section class="section" id="sec8" data-task="energy-internal-enthalpy">
 <div class="section-header">
 <div class="section-icon">⚡</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Energy, Internal Energy & Enthalpy</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="energy-internal-enthalpy"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">TOTAL ENERGY · INTERNAL ENERGY · SENSIBLE · LATENT · ENTHALPY</span>
 </div>
-<button class="task-check" data-task="sec8" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">8</span></span>
-</button>
 </div>
 
 <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:24px 0 10px;">Forms of Energy</h3>
@@ -561,22 +585,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <div class="imp-title">⚡ سلسلة المفاهيم</div>
 <div class="eq-scroll">\[\boxed{\text{Energy forms} \rightarrow \text{Internal energy} \rightarrow \text{Temperature / molecular activity} \rightarrow \text{Temperature difference} \rightarrow \text{Heat transfer}}\]</div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="energy-internal-enthalpy"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 9 ===================== -->
-<section class="section" id="sec9">
+<section class="section" id="sec9" data-task="specific-heats-properties">
 <div class="section-header">
 <div class="section-icon">🧪</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Specific Heats & Properties</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="specific-heats-properties"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">IDEAL GAS · cv · cp · INCOMPRESSIBLE SUBSTANCES</span>
 </div>
-<button class="task-check" data-task="sec9" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">9</span></span>
-</button>
 </div>
 
 <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:0 0 10px;">Ideal Gas Relation</h3>
@@ -638,22 +665,25 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},opt
 <span class="formula-label">Incompressible Substance</span>
 \[c_p \approx c_v = c \qquad \Rightarrow \qquad \Delta U = m\,c_{avg}\,\Delta T\]
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="specific-heats-properties"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 10 ===================== -->
-<section class="section" id="sec10">
+<section class="section" id="sec10" data-task="energy-transfer-heat-flux">
 <div class="section-header">
 <div class="section-icon">🔋</div>
 <div class="section-title-group">
-<h2 class="section-title">Energy Transfer & First Law of Thermodynamics</h2>
+<div class="section-heading-row">
+<h2 class="section-title">Energy Transfer Mechanisms &amp; Heat Flux</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="energy-transfer-heat-flux"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">HEAT · WORK · ENERGY BALANCE · CLOSED SYSTEMS · STEADY-FLOW · SURFACE</span>
 </div>
-<button class="task-check" data-task="sec10" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">10</span></span>
-</button>
 </div>
 
 <h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:0 0 10px;">Energy Transfer Mechanisms</h3>
@@ -757,7 +787,26 @@ A 10-cm-diameter copper ball is to be heated from 100°C to an average temperatu
 </div>
 </div>
 
-<h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:24px 0 10px;">First Law of Thermodynamics — Energy Balance</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="energy-transfer-heat-flux"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="sec10b" data-task="first-law-energy-balance">
+<div class="section-header">
+<div class="section-icon">⚖️</div>
+<div class="section-title-group">
+<div class="section-heading-row">
+<h2 class="section-title">First Law of Thermodynamics — Energy Balance</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="first-law-energy-balance"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-subtitle">CONSERVATION OF ENERGY · CLOSED, STEADY-FLOW &amp; SURFACE · EXAMPLE 1–2</span>
+</div>
+</div>
+
 <div class="def-box">
 <div class="def-title">Conservation of Energy Principle</div>
 <div class="def-en">Energy can neither be created nor destroyed during a process; it can only change forms. The net change in the total energy of the system during a process equals the difference between the total energy entering and the total energy leaving the system.</div>
@@ -885,22 +934,25 @@ A heated continuous AISI 304 stainless steel sheet is being conveyed at a consta
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="first-law-energy-balance"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 11 ===================== -->
-<section class="section" id="sec11">
+<section class="section" id="sec11" data-task="conduction-fouriers-law">
 <div class="section-header">
 <div class="section-icon">🧱</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Conduction — Fourier's Law</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="conduction-fouriers-law"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">MECHANISM · FACTORS · FOURIER'S LAW · HEAT TRANSFER AREA</span>
 </div>
-<button class="task-check" data-task="sec11" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">11</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -1035,22 +1087,25 @@ The roof of an electrically heated home is 6 m long, 8 m wide, and 0.25 m thick,
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="conduction-fouriers-law"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 12 ===================== -->
-<section class="section" id="sec12">
+<section class="section" id="sec12" data-task="thermal-conductivity">
 <div class="section-header">
 <div class="section-icon">🔬</div>
 <div class="section-title-group">
-<h2 class="section-title">Thermal Conductivity & Thermal Diffusivity</h2>
+<div class="section-heading-row">
+<h2 class="section-title">Thermal Conductivity</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermal-conductivity"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">k VALUES · VARIATION · GASES · LIQUIDS · SOLIDS · α = k/ρcp</span>
 </div>
-<button class="task-check" data-task="sec12" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">12</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -1157,7 +1212,26 @@ The roof of an electrically heated home is 6 m long, 8 m wide, and 0.25 m thick,
 <p>عادةً نفترض أن المادة <span class="term">isotropic</span> (خواصها منتظمة في جميع الاتجاهات). لكن مواد مثل <span class="term">laminated composites</span> و<span class="term">wood</span> قد تكون <span class="term">anisotropic</span>:</p>
 <div class="eq-scroll">\[k_{\text{across grain}} \neq k_{\text{parallel to grain}}\]</div>
 
-<h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:24px 0 10px;">Thermal Diffusivity</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermal-conductivity"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="sec12b" data-task="thermal-diffusivity">
+<div class="section-header">
+<div class="section-icon">⏱️</div>
+<div class="section-title-group">
+<div class="section-heading-row">
+<h2 class="section-title">Thermal Diffusivity</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="thermal-diffusivity"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-subtitle">HEAT PROPAGATION SPEED · EXAMPLE 1–6</span>
+</div>
+</div>
+
 <div class="def-box">
 <div class="def-title">Thermal Diffusivity</div>
 <div class="def-en">Thermal diffusivity \(\alpha\) represents how fast heat propagates through a material. It is the ratio of the rate of heat conduction to the rate of heat storage.</div>
@@ -1270,22 +1344,25 @@ A common way of measuring the thermal conductivity of a material is to sandwich 
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="thermal-diffusivity"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 13 ===================== -->
-<section class="section" id="sec13">
+<section class="section" id="sec13" data-task="convection-newtons-law">
 <div class="section-header">
 <div class="section-icon">💨</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Convection — Newton's Law of Cooling</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="convection-newtons-law"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">MECHANISM · FORCED · NATURAL · NEWTON'S LAW · h COEFFICIENT</span>
 </div>
-<button class="task-check" data-task="sec13" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">13</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -1411,22 +1488,25 @@ An electrically heated wire of diameter 0.003 m and length 2 m is maintained at 
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="convection-newtons-law"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 14 ===================== -->
-<section class="section" id="sec14">
+<section class="section" id="sec14" data-task="radiation-stefan-boltzmann">
 <div class="section-header">
 <div class="section-icon">☀️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Radiation — Stefan–Boltzmann Law</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="radiation-stefan-boltzmann"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">THERMAL RADIATION · BLACKBODY · EMISSIVITY · ABSORPTIVITY · NET RADIATION</span>
 </div>
-<button class="task-check" data-task="sec14" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">14</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -1512,7 +1592,26 @@ An electrically heated wire of diameter 0.003 m and length 2 m is maintained at 
 <p>في حسابات <span class="term">Radiation</span> يجب دائمًا استخدام <span class="term">Thermodynamic (Absolute) Temperatures</span> بوحدة الكلفن \((K)\).</p>
 </div>
 
-<h3 style="font-family:'Playfair Display',serif;color:var(--navy);font-size:1.15rem;margin:24px 0 10px;">Combined Convection + Radiation</h3>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="radiation-stefan-boltzmann"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="sec14b" data-task="combined-convection-radiation">
+<div class="section-header">
+<div class="section-icon">🌗</div>
+<div class="section-title-group">
+<div class="section-heading-row">
+<h2 class="section-title">Combined Convection &amp; Radiation</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="combined-convection-radiation"><span class="task-box" aria-hidden="true"></span></label>
+</div>
+<span class="section-subtitle">PARALLEL MODES · COMBINED COEFFICIENT · EXAMPLE 1–9</span>
+</div>
+</div>
+
 <p><span class="term">Radiation</span> يحدث بالتوازي مع <span class="term">Convection</span> على سطح محاط بغاز:</p>
 <div class="formula-box">
 <span class="formula-label">Total = Convection + Radiation</span>
@@ -1588,22 +1687,25 @@ Consider a person standing in a room maintained at 22°C at all times. The inner
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="combined-convection-radiation"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 15 ===================== -->
-<section class="section" id="sec15">
+<section class="section" id="sec15" data-task="simultaneous-mechanisms">
 <div class="section-header">
 <div class="section-icon">🔗</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Simultaneous Heat Transfer Mechanisms</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="simultaneous-mechanisms"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">COMBINED MODES · MEDIUM DEPENDENCE · PRACTICAL EXAMPLES</span>
 </div>
-<button class="task-check" data-task="sec15" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">15</span></span>
-</button>
 </div>
 
 <p>ليس بالضرورة أن تعمل الآليات الثلاث معًا داخل نفس الوسط. الآلية المسيطرة تعتمد على طبيعة الوسط:</p>
@@ -1870,22 +1972,25 @@ Discuss the heat transfer mechanisms associated with the cooking of a chicken in
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="simultaneous-mechanisms"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 16 ===================== -->
-<section class="section" id="sec16">
+<section class="section" id="sec16" data-task="prevention-through-design">
 <div class="section-header">
 <div class="section-icon">🛡️</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Prevention through Design (PtD)</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="prevention-through-design"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">THERMAL BURN · FIRE HAZARD · THERMAL FAILURE · SAFETY</span>
 </div>
-<button class="task-check" data-task="sec16" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">16</span></span>
-</button>
 </div>
 
 <div class="def-box">
@@ -1977,22 +2082,25 @@ Oil leakage on a hot engine surface can lead to fire hazards. Some engine oils h
 </div></div>
 </div>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="prevention-through-design"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <hr class="section-divider">
 
 <!-- ===================== SECTION 17 ===================== -->
-<section class="section" id="sec17">
+<section class="section" id="sec17" data-task="problem-solving-technique">
 <div class="section-header">
 <div class="section-icon">📋</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Problem-Solving Technique</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="problem-solving-technique"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">SYSTEMATIC APPROACH · SOFTWARE · SIGNIFICANT DIGITS</span>
 </div>
-<button class="task-check" data-task="sec17" aria-label="Mark as completed" title="أكمل المهمة">
-  <svg class="check-svg" viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path class="check-path" d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <span class="task-label">Task <span class="task-num">17</span></span>
-</button>
 </div>
 
 <p>حل المسائل الهندسية المعقدة يحتاج إلى <span class="term">systematic approach</span> يحول المشكلة الكبيرة إلى سلسلة من المشكلات الأبسط:</p>
@@ -2103,15 +2211,22 @@ The difference of two numbers is 4, and the sum of the squares of these two numb
 <li>المعيار الهندسي المقبول عند عدم معرفة عدد الأرقام المعنوية: <strong>3 significant digits</strong>.</li>
 </ul>
 </div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="problem-solving-technique"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
+</div>
 </section>
 
 <!-- ===== CHAPTER TAKEAWAYS ===== -->
 <hr class="section-divider">
-<section class="section" style="margin-bottom:20px;">
+<section class="section" id="sec18" data-task="chapter-takeaways" style="margin-bottom:20px;">
 <div class="section-header">
 <div class="section-icon">📌</div>
 <div class="section-title-group">
+<div class="section-heading-row">
 <h2 class="section-title">Chapter Takeaways — خلاصة الفصل</h2>
+<label class="task-head-label" title="Mark topic as completed"><input type="checkbox" class="task-cb" data-task-id="chapter-takeaways"><span class="task-box" aria-hidden="true"></span></label>
+</div>
 <span class="section-subtitle">KEY CONCEPTS · SUMMARY</span>
 </div>
 </div>
@@ -2133,6 +2248,10 @@ The difference of two numbers is 4, and the sum of the squares of these two numb
 <div class="formula-box">
 <span class="formula-label">سلسلة التحليل الهندسي</span>
 \[\boxed{\text{Physical phenomenon} \rightarrow \text{Assumptions} \rightarrow \text{Mathematical model} \rightarrow \text{Solution} \rightarrow \text{Physical interpretation}}\]
+</div>
+
+<div class="task-end-bar">
+  <label class="task-end-label"><input type="checkbox" class="task-cb" data-task-id="chapter-takeaways"><span class="task-box" aria-hidden="true"></span><span class="task-end-text">Mark as Completed</span></label>
 </div>
 </section>
 
@@ -2162,6 +2281,12 @@ The difference of two numbers is 4, and the sum of the squares of these two numb
 <div class="closing-dua">
 <div class="closing-dua-card">
 <p>🤲 ولا تنسوا الصلاة على النبي صلى الله عليه وسلم، والدعاء لإخوانكم في فلسطين وغزة وفي جميع بقاع الأرض، وأن ينصر الله المسلمين المستضعفين. 🤲</p>
+<div class="salat-player">
+  <div class="salat-player-label">🔊 صلّي على محمد ﷺ</div>
+  <audio id="salatAudio" controls preload="auto" aria-label="تسجيل صوتي: صلّي على محمد">
+    <source src="../assets/audio/salli-ala-muhammad.mp3" type="audio/mpeg">
+  </audio>
+</div>
 </div>
 </div>
 

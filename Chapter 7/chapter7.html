@@ -269,6 +269,29 @@ hr.section-divider{
   color:var(--amber); margin-top:3px; direction:ltr;
 }
 
+.dhikr-audio-btn{
+  margin-top:7px;padding:4px 13px;border-radius:999px;
+  border:1px solid rgba(240,180,41,0.72);background:rgba(255,255,255,0.13);
+  color:#FFFDF2;font-family:'Cairo',sans-serif;font-size:0.78rem;font-weight:700;
+  cursor:pointer;pointer-events:auto;transition:background .15s ease,transform .12s ease;
+}
+.dhikr-audio-btn:hover{background:rgba(240,180,41,0.3);}
+.dhikr-audio-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.dhikr-audio-btn[hidden]{display:none !important;}
+.salat-player{
+  margin:18px auto 0;padding:12px 16px;max-width:360px;
+  border-radius:12px;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(240,180,41,0.48);direction:ltr;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.salat-player-label{
+  font-family:'Amiri','Cairo',serif;font-size:1.05rem;font-weight:700;
+  color:#FFFDF2;direction:rtl;line-height:1.4;text-shadow:none;
+}
+.salat-player audio{
+  width:min(310px,100%);max-width:100%;height:40px;display:block;outline:none;
+}
+
 /* ========== TEXTBOOK TYPOGRAPHY ========== */
 .section h3.sub-heading{
   font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700;
@@ -703,7 +726,7 @@ try{ if(localStorage.getItem('eyeProtection')==='on'){ document.documentElement.
     }
   }
 }
-@media print{ .eye-toggle,.eye-overlay,.progress-strip,.dhikr-toast,.img-lightbox,.fig-zoom-badge{display:none !important;} }
+@media print{ .eye-toggle,.eye-overlay,.progress-strip,.dhikr-toast,.img-lightbox,.fig-zoom-badge,.salat-player{display:none !important;} }
 </style>
 </head>
 
@@ -722,6 +745,7 @@ try{ if(localStorage.getItem('eyeProtection')==='on'){ document.documentElement.
 <div class="dhikr-toast" id="dhikrToast" role="status" aria-live="polite" aria-hidden="true">
   <div class="dhikr-text" id="dhikrText"></div>
   <div class="dhikr-rem" id="dhikrRem"></div>
+  <button type="button" class="dhikr-audio-btn" id="dhikrAudioBtn" hidden aria-label="تشغيل الصوت: صلّي على محمد">🔊 استمع</button>
 </div>
 
 <!-- ==================== HEADER ==================== -->
@@ -3443,6 +3467,12 @@ try{ if(localStorage.getItem('eyeProtection')==='on'){ document.documentElement.
 
   <div class="closing-dua">
     <p>🤲 ولا تنسوا الصلاة على النبي صلى الله عليه وسلم، والدعاء لإخوانكم في فلسطين وغزة وفي جميع بقاع الأرض، وأن ينصر الله المسلمين المستضعفين. 🤲</p>
+<div class="salat-player">
+  <div class="salat-player-label">🔊 صلّي على محمد ﷺ</div>
+  <audio id="salatAudio" controls preload="auto" aria-label="تسجيل صوتي: صلّي على محمد">
+    <source src="../assets/audio/salli-ala-muhammad.mp3" type="audio/mpeg">
+  </audio>
+</div>
   </div>
 </div>
 
@@ -3596,50 +3626,16 @@ function toggleSolution(btn){
     return s;
   }
 
-  // Arabic TTS support for "صلّي على محمد"
-  var cachedArabicVoice = null;
-  function selectArabicVoice(){
-    if(!('speechSynthesis' in window)) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    if(!voices.length) return null;
-    var exact = null, generic = null;
-    for(var i=0; i<voices.length; i++){
-      var v = voices[i];
-      var lang = (v.lang || '').toLowerCase();
-      if(lang.indexOf('ar') === 0){
-        if(!generic) generic = v;
-        if(lang === 'ar-sa' || lang === 'ar-eg' || /natural|google|microsoft|hamed|salma|maged|tarik|zariyah|shakir/i.test(v.name || '')){
-          exact = v;
-          break;
-        }
-      }
-    }
-    cachedArabicVoice = exact || generic;
-    return cachedArabicVoice;
-  }
-  if('speechSynthesis' in window){
-    selectArabicVoice();
-    if(typeof window.speechSynthesis.onvoiceschanged !== 'undefined'){
-      window.speechSynthesis.onvoiceschanged = selectArabicVoice;
-    }
-  }
-
-  function speakSalliAlaMuhammad(){
-    if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+  // Play exact user-provided audio recording for "صلّي على محمد"
+  function playSalatRecording(){
+    var audio = document.getElementById('salatAudio');
+    if(!audio) return;
     try{
-      var synth = window.speechSynthesis;
-      var voice = cachedArabicVoice || selectArabicVoice();
-      var utter = new SpeechSynthesisUtterance('صلّي على محمد');
-      utter.lang = voice && voice.lang ? voice.lang : 'ar-SA';
-      if(voice) utter.voice = voice;
-      utter.rate = 0.92;
-      utter.pitch = 1.0;
-      utter.volume = 1.0;
-      if(synth.speaking || synth.pending){
-        synth.cancel();
-        setTimeout(function(){ synth.speak(utter); }, 50);
-      } else {
-        synth.speak(utter);
+      audio.pause();
+      audio.currentTime = 0;
+      var p = audio.play();
+      if(p && typeof p.catch === 'function'){
+        p.catch(function(){});
       }
     }catch(e){}
   }
@@ -3648,8 +3644,13 @@ function toggleSolution(btn){
   var elToast = document.getElementById('dhikrToast');
   var elDhikrText = document.getElementById('dhikrText');
   var elDhikrRem = document.getElementById('dhikrRem');
+  var elAudioBtn = document.getElementById('dhikrAudioBtn');
   var lastDhikrIdx = -1;
   var toastTimer = null;
+
+  if(elAudioBtn){
+    elAudioBtn.addEventListener('click', playSalatRecording);
+  }
 
   function showDhikrNotification(stats){
     var idx;
@@ -3659,10 +3660,12 @@ function toggleSolution(btn){
     lastDhikrIdx = idx;
 
     var phrase = DHIKR_LIST[idx];
+    var isSalat = (phrase === SPECIAL_DHIKR);
     var doneCount = stats && typeof stats.completed === 'number' ? stats.completed : 0;
     var remCount = stats && typeof stats.remaining === 'number' ? stats.remaining : 0;
     if(elDhikrText) elDhikrText.textContent = phrase;
     if(elDhikrRem) elDhikrRem.textContent = 'Completed: ' + doneCount + (doneCount === 1 ? ' Task' : ' Tasks') + ' · Remaining: ' + remCount;
+    if(elAudioBtn) elAudioBtn.hidden = !isSalat;
     if(elToast){
       elToast.classList.add('is-visible');
       elToast.setAttribute('aria-hidden', 'false');
@@ -3670,11 +3673,12 @@ function toggleSolution(btn){
       toastTimer = setTimeout(function(){
         elToast.classList.remove('is-visible');
         elToast.setAttribute('aria-hidden', 'true');
-      }, 1000);
+        if(elAudioBtn) elAudioBtn.hidden = true;
+      }, 2000);
     }
 
-    if(phrase === SPECIAL_DHIKR){
-      speakSalliAlaMuhammad();
+    if(isSalat){
+      playSalatRecording();
     }
   }
 
