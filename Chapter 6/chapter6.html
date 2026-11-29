@@ -143,7 +143,7 @@ figure.fig figcaption{font-family:'Source Serif 4',serif;font-size:.8rem;color:v
 .fb-msg{font-weight:700;color:var(--royal);}
 .task-feedback.done .fb-msg{color:#0B5345;}
 /* Toast */
-.task-toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-18px);z-index:10001;background:linear-gradient(135deg,var(--navy),var(--royal));color:#fff;border-radius:999px;padding:10px 26px;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap;max-width:92vw;text-align:center;}
+.task-toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-18px);z-index:10001;background:linear-gradient(135deg,var(--navy),var(--royal));color:#fff;border-radius:999px;padding:10px 26px;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:normal;width:max-content;max-width:92vw;line-height:1.6;direction:rtl;text-align:center;}
 .task-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 /* Progress pill – fixed bottom-right */
 .task-progress-pill{position:fixed;bottom:18px;right:18px;z-index:9000;background:var(--navy);color:#fff;border-radius:999px;padding:7px 16px;font-family:'JetBrains Mono',monospace;font-size:.75rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;direction:ltr;cursor:default;user-select:none;}
@@ -626,15 +626,68 @@ html[data-eye="on"] .formula-box mjx-container svg [stroke="currentColor"]{strok
   function save(){ try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){} }
   function countDone(){ var n=0; TASKS.forEach(function(t){if(done[t.id])n++;}); return n; }
 
-  function motivate(completed, remaining){
-    if(remaining===0)   return 'Amazing! Chapter 6 Completed! عاش يا بطل! 🏆🎉';
-    if(remaining===1)   return 'Almost There! آخر جزء، شد حيلك! 🏁';
-    if(remaining<=3)    return 'قربنا نخلص! فاضل '+remaining+' أجزاء بس! 🌟';
-    if(completed===1)   return 'Bravo! عاش، أول جزء خلص! 💪';
-    if(completed<=5)    return 'Great Job! كمل، أنت ماشي ممتاز! 👏';
-    if(completed<=10)   return "You're doing great! كمل إيجابي! 🔥";
-    return "Almost halfway! فاضل شوية، كمل! 💡";
+  /* ══ Islamic Dhikr notifications (replace the old motivational messages) ══ */
+  var DHIKR=[
+    'سبحان الله',
+    'الحمد لله',
+    'الله أكبر',
+    'لا إله إلا الله',
+    'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
+    'صلّي على محمد'
+  ];
+  var SALAT_IDX=5;                              /* «صلّي على محمد» — الوحيد اللي ليه صوت */
+  var SALAT_SPOKEN='صَلِّي عَلَى مُحَمَّد';        /* نص النطق (بالتشكيل عشان الـ TTS ينطقه صح) */
+  var SALAT_AUDIO_URL='';                       /* اختياري: مسار ملف صوتي حقيقي مثل 'salat.mp3' — لو فاضي بيستخدم Text-to-Speech */
+  var DKEY='ch6_dhikr_v1', dhikrMap={}, bag=[], lastD=-1, toastTimer=null;
+
+  function loadD(){ try{dhikrMap=JSON.parse(localStorage.getItem(DKEY)||'{}');}catch(e){dhikrMap={};} }
+  function saveD(){ try{localStorage.setItem(DKEY,JSON.stringify(dhikrMap));}catch(e){} }
+
+  /* اختيار عشوائي متنوّع: كل الأذكار بتظهر مرة في كل دورة، ومن غير تكرار ورا بعض */
+  function nextDhikrIdx(){
+    if(!bag.length){
+      bag=DHIKR.map(function(_,i){return i;});
+      for(var i=bag.length-1;i>0;i--){
+        var j=Math.floor(Math.random()*(i+1)), t=bag[i]; bag[i]=bag[j]; bag[j]=t;
+      }
+      if(bag.length>1 && bag[bag.length-1]===lastD){
+        var k=bag.length-1, t2=bag[k]; bag[k]=bag[0]; bag[0]=t2;
+      }
+    }
+    lastD=bag.pop();
+    return lastD;
   }
+
+  /* صوت «صلّي على محمد» */
+  function speakSalatTTS(){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      var ss=window.speechSynthesis;
+      if(ss.speaking||ss.pending) ss.cancel();
+      var u=new SpeechSynthesisUtterance(SALAT_SPOKEN);
+      var voices=ss.getVoices()||[], v=null, prefs=['ar-EG','ar-SA'];
+      for(var i=0;i<prefs.length&&!v;i++){
+        for(var j=0;j<voices.length;j++){ if(voices[j].lang&&voices[j].lang.replace('_','-')===prefs[i]){v=voices[j];break;} }
+      }
+      if(!v){ for(var m=0;m<voices.length;m++){ if(voices[m].lang&&voices[m].lang.toLowerCase().indexOf('ar')===0){v=voices[m];break;} } }
+      if(v){ u.voice=v; u.lang=v.lang; } else { u.lang='ar-SA'; }
+      u.rate=0.85; u.pitch=1; u.volume=1;
+      ss.speak(u);
+    }catch(e){}
+  }
+  function playSalatSound(){
+    if(SALAT_AUDIO_URL){
+      try{
+        var a=new Audio(SALAT_AUDIO_URL);
+        var pr=a.play();
+        if(pr&&pr.catch) pr.catch(speakSalatTTS);
+        return;
+      }catch(e){}
+    }
+    speakSalatTTS();
+  }
+  /* تسخين قايمة الأصوات (بتتحمّل متأخر في بعض المتصفحات) */
+  try{ if('speechSynthesis' in window){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();}; } }catch(e){}
 
   function updatePill(){
     var n=countDone(), pct=Math.round(n/TOTAL*100);
@@ -666,31 +719,37 @@ html[data-eye="on"] .formula-box mjx-container svg [stroke="currentColor"]{strok
     var fb=document.getElementById('fb-'+tid); if(!fb) return;
     var isDone=!!done[tid];
     var statusTxt='Completed: '+n+' / '+TOTAL+'  ·  Remaining: '+rem+' Topics';
-    var msg=isDone ? motivate(n,rem) : '';
+    if(isDone && dhikrMap[tid]===undefined){ dhikrMap[tid]=nextDhikrIdx(); saveD(); }  /* مهام قديمة اتعلّمت قبل التحديث: بدون صوت */
+    var msg=isDone ? DHIKR[dhikrMap[tid]] : '';
     fb.className='task-feedback'+(isDone?' done':'')+' visible';
     fb.innerHTML='<span class="fb-status">'+statusTxt+'</span>'+
                  (msg?'<br><span class="fb-msg">'+msg+'</span>':'');
   }
 
   function showToast(tid){
-    var n=countDone(), rem=TOTAL-n;
     var toast=document.getElementById('taskToast'); if(!toast) return;
-    toast.textContent=motivate(n,rem);
+    toast.textContent=DHIKR[dhikrMap[tid]];
     toast.className='task-toast show';
-    setTimeout(function(){toast.className='task-toast';},3600);
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.className='task-toast';},3600);
   }
 
   window.toggleTask=function(tid){
     done[tid]=!done[tid];
     save();
+    if(done[tid]){ dhikrMap[tid]=nextDhikrIdx(); } else { delete dhikrMap[tid]; }
+    saveD();
     updateSection(tid);
     showFeedback(tid);
     updatePill();
-    if(done[tid]) showToast(tid);
+    if(done[tid]){
+      showToast(tid);
+      if(dhikrMap[tid]===SALAT_IDX) playSalatSound();
+    }
   };
 
   function buildUI(){
-    load();
+    load(); loadD();
     /* progress pill */
     var pill=document.createElement('div');
     pill.id='taskPill'; pill.className='task-progress-pill';
